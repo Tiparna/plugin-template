@@ -24,7 +24,7 @@ on:
         required: true
         type: string
       wp-env-port:
-        description: 'Development wp-env port, such as "8831"; the tests, multisite, Redis and SQLite environments and the Redis server take the next five'
+        description: 'Development wp-env port, such as "8840"; the tests, multisite, Redis and SQLite environments and the Redis server take the next five'
         required: true
         type: string
 
