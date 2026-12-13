@@ -1,6 +1,6 @@
 # Recipes
 
-These are the changes most plugins built from this template make, each as the files to add or change. A recipe that stores data lists its keys for `Plugin::FOOTPRINT`, which no check enforces beyond the option constants `FootprintTest` covers. Options, transients and user meta under the plugin's `dws_tpl_` prefix are in the footprint already; meta on posts, terms, comments or orders needs its own `meta_prefixes` entry per object type.
+These are the changes most plugins built from this template make, each as the files to add or change. A recipe that stores data adds to `Plugin::FOOTPRINT` the keys its prefixes do not already cover, as AGENTS.md's convention 6 describes, which no check enforces beyond the option constants `FootprintTest` covers.
 
 - [A safeguard](#a-safeguard)
 - [A one-time notice](#a-one-time-notice)
@@ -27,7 +27,7 @@ These are the changes most plugins built from this template make, each as the fi
 
 A safeguard is a restriction that holds even when the rest of the plugin fails to load, such as a capability that stays locked unless the plugin unlocks it. It lives in `Safeguards.php` at the plugin's root, which the entry file requires by path before the floor gate and the autoloader, so it calls only WordPress, what its class defines, and WooCommerce where the plugin requires it. Each safeguard is a static closure, which no code can remove by name, so the plugin relaxes it only through the safeguard's own filter, with an explicit `false`, and only after `dws_plugin_template/boot/succeeded`, which fires once the plugin has booted, so a half-loaded build never relaxes it.
 
-Add `Safeguards.php` at the plugin's root, holding the class below, its helper and the safeguard. The file runs on any runtime that parses the plugin, so it must parse on PHP 7.4 and call only what its hook hands it, WordPress APIs present at the oldest WordPress the bootstrap package runs on and WooCommerce APIs present since 3.6, guarding anything newer with `function_exists()` or `method_exists()`. WordPress loads the plugin while WooCommerce is inactive, so a safeguard that calls WooCommerce is hooked only once WooCommerce has loaded, as shown after the file. `phpstan.safeguards.neon` checks the WordPress floor, and review the WooCommerce one:
+Add `Safeguards.php` at the plugin's root, holding the class below, its helper and the safeguard. It follows AGENTS.md's convention 7, which says what it may call, how a safeguard that calls WooCommerce is hooked and which floors PHPStan and review check:
 
 ```php
 <?php declare( strict_types=1 );
@@ -125,7 +125,7 @@ Add `Safeguards.php` to `paths` in `phpstan.safeguards.neon`, with WooCommerce's
 
 Every further safeguard is another static closure in `register()` that calls `self::is_relaxed()` around its own literal `apply_filters()`, so each filter keeps its hook docblock and the helper's rule has one home. A value other classes read, such as a lock decision, is a public static of the class, and everything else stays protected.
 
-A safeguard that calls WooCommerce is hooked from one closure, which `register()` runs once WooCommerce has loaded. WooCommerce fires `woocommerce_loaded` once every plugin has loaded, and never while it is inactive, but the request that activates the plugin includes the file after that, so `register()` checks first. A request that activates WooCommerce too never fires it, so these safeguards hold from the next request. Add the closure to `register()`, and hook each such safeguard in its body:
+Hook a safeguard that calls WooCommerce as AGENTS.md's convention 7 describes. A request that activates WooCommerce too never fires `woocommerce_loaded`, so these safeguards hold from the next request. Add the closure to `register()`, and hook each such safeguard in its body:
 
 ```php
 $add_woocommerce_safeguards = static function (): void {
@@ -1065,7 +1065,6 @@ A decision is the usual first entry. `includes/greeting.php` declares `dws_tpl_s
 - Name it for the decision with the hook rules' predicates, `should_` for a decision a listener can change, `is_`, `has_` or `are_` for a state and `can_` for a capability, and type its return.
 - Keep the function defined and have the static answer no until the plugin has booted, as `should_show()` does until `dws_plugin_template/boot/succeeded` has fired, so the function never reaches WooCommerce where it is inactive or where the boot failed.
 - Expose no reader for a setting the decision reads, nor a generic `dws_tpl_get_option( $key )`, which would make every key, type and default contract. Another plugin that needs a stored value reads it through `get_option()` on the option's name.
-- Another plugin calls the function no earlier than `plugins_loaded`, or than the hook its docblock names, such as `wp_loaded` for the greeting's, and behind `function_exists()`, as AGENTS.md's add-on convention asks of every `@api` function, since the plugin may load later or stay active below its floors without defining it.
 - Tag the function `@api`, which `GlobalsTest` checks, and give it an Integration row. It is contract from its first release, so a break of it ships as the next major, as AGENTS.md's Contract section says.
 
 ## A filter at a decision point
@@ -1199,7 +1198,7 @@ A released interface freezes, since a new method breaks every implementer, so a 
 
 4. Register and decide:
 
-- A built-in format registers itself in its component's `register_hooks()`, so a format whose component is gated off never registers and its lookup returns `null`. Another plugin registers its own on `dws_plugin_template/boot/succeeded`, once every component has registered, adding that callback before `plugins_loaded` reaches priority 15, where this plugin boots and fires the action.
+- A built-in format registers itself in its component's `register_hooks()`, so a format whose component is gated off never registers and its lookup returns `null`. Another plugin registers its own on `dws_plugin_template/boot/succeeded`, as AGENTS.md's add-on convention says.
 - Read the set only when deciding or rendering, never in `register_hooks()`, where later components and other plugins have not registered yet. Nothing seals it, so a late registration takes part in every later decision.
 - One callback decides through the set, here the export, which writes in the format the site chose, `ExportFormats::get( $chosen )?->write( $customer_id )`, so a new format needs no callback of its own. Log a `Throwable` from another plugin's format and treat it as no format.
 - Never add a function per format: the three functions serve every format the set will hold.
