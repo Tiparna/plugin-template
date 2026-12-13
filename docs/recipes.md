@@ -394,8 +394,8 @@ namespace DeepWebSolutions\PluginTemplate;
 
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\AdminPage\OptionsPage;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\AdminPage\OptionsPageDefinitionInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPage;
+use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPageDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -444,11 +444,11 @@ final class SettingsPage implements ComponentInterface, OptionsPageDefinitionInt
 	#[\Override]
 	public function get_options_page( string $page_id ): array {
 		return array(
-			'parent'     => 'options-general.php',
-			'capability' => 'manage_options',
-			'page_title' => __( 'DWS Plugin Template', 'dws-plugin-template' ),
-			'menu_title' => __( 'DWS Plugin Template', 'dws-plugin-template' ),
-			'tabs'       => array(
+			'parent_slug' => 'options-general.php',
+			'capability'  => 'manage_options',
+			'page_title'  => __( 'DWS Plugin Template', 'dws-plugin-template' ),
+			'menu_title'  => __( 'DWS Plugin Template', 'dws-plugin-template' ),
+			'tabs'        => array(
 				array(
 					'slug'  => 'general',
 					'title' => __( 'General', 'dws-plugin-template' ),
