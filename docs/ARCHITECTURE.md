@@ -4,13 +4,12 @@ This document describes how the plugin loads, boots, stores its data and leaves 
 
 ## Loading
 
-`dws-plugin-template.php` is the only file WordPress includes, and it parses on PHP 7.4 so that a site below the floors gets a notice instead of a fatal error; `phpstan.safeguards.neon` analyzes it with `Safeguards.php` at PHP 7.4 and the oldest WordPress the bootstrap package runs on:
+`dws-plugin-template.php` is the only file WordPress includes, and it parses on PHP 7.4 so that a site below the floors gets a notice instead of a fatal error; `phpstan.safeguards.neon` analyzes it at PHP 7.4 and the oldest WordPress the bootstrap package runs on:
 
 1. It defines `DWS_TPL_FILE`.
-2. It requires `Safeguards.php` and registers its safeguards, whose restrictions hold on any runtime that parses the plugin: below the floors, on a partial deploy and when the boot fails.
-3. It checks that `vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php` and the built blocks and assets are present; where one is missing, it shows users who can activate plugins a notice that the plugin is missing files and loads nothing more.
-4. It requires `load.php`, registers the GitHub updater, then checks the `Requires PHP` and `Requires at least` headers. The updater comes first, so a release that lowers the floors still reaches a site below them. On a site below a floor, WordPress's own notice shows and nothing past the safeguards loads.
-5. It requires the autoloader and `functions.php`. A torn `vendor/` or an include that throws reaches WordPress's own fatal-error handler.
+2. It checks that `vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php` and the built blocks and assets are present; where one is missing, it shows users who can activate plugins a notice that the plugin is missing files and loads nothing more.
+3. It requires `load.php`, registers the GitHub updater, then checks the `Requires PHP` and `Requires at least` headers. The updater comes first, so a release that lowers the floors still reaches a site below them. On a site below a floor, WordPress's own notice shows and nothing more loads.
+4. It requires the autoloader and `functions.php`. A torn `vendor/` or an include that throws reaches WordPress's own fatal-error handler.
 
 `functions.php` defines the `dws_tpl_plugin()` accessor, requires every `includes/*.php` in name order except those whose names start with `_`, then, from static closures, boots the plugin on `plugins_loaded` at priority 15, after WooCommerce and Action Scheduler have loaded, declares the plugin's WooCommerce feature compatibility and registers the deactivation callback.
 

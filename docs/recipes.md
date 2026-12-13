@@ -27,7 +27,7 @@ These are the changes most plugins built from this template make, each as the fi
 
 A safeguard is a restriction that holds even when the rest of the plugin fails to load, such as a capability that stays locked unless the plugin unlocks it. It lives in `Safeguards.php` at the plugin's root, which the entry file requires by path before the floor gate and the autoloader, so it calls only WordPress, what its class defines, and WooCommerce where the plugin requires it. Each safeguard is a static closure, which no code can remove by name, so the plugin relaxes it only through the safeguard's own filter, with an explicit `false`, and only after `dws_plugin_template/boot/succeeded`, which fires once the plugin has booted, so a half-loaded build never relaxes it.
 
-Replace `Safeguards.php` with the class below, its helper and the safeguard. The file runs on any runtime that parses the plugin, so it must parse on PHP 7.4 and call only what its hook hands it, WordPress APIs present at the oldest WordPress the bootstrap package runs on and WooCommerce APIs present since 3.6, guarding anything newer with `function_exists()` or `method_exists()`. WordPress loads the plugin while WooCommerce is inactive, so a safeguard that calls WooCommerce is hooked only once WooCommerce has loaded, as shown after the file. `phpstan.safeguards.neon` checks the WordPress floor, and review the WooCommerce one:
+Add `Safeguards.php` at the plugin's root, holding the class below, its helper and the safeguard. The file runs on any runtime that parses the plugin, so it must parse on PHP 7.4 and call only what its hook hands it, WordPress APIs present at the oldest WordPress the bootstrap package runs on and WooCommerce APIs present since 3.6, guarding anything newer with `function_exists()` or `method_exists()`. WordPress loads the plugin while WooCommerce is inactive, so a safeguard that calls WooCommerce is hooked only once WooCommerce has loaded, as shown after the file. `phpstan.safeguards.neon` checks the WordPress floor, and review the WooCommerce one:
 
 ```php
 <?php declare( strict_types=1 );
@@ -113,6 +113,15 @@ final class Safeguards {
 	// endregion
 }
 ```
+
+In the entry file, require it and register its safeguards before the build check, so they hold below the floors and on an incomplete build:
+
+```php
+require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so the restrictions hold on any runtime that parses the plugin.
+DeepWebSolutions\PluginTemplate\Safeguards::register();
+```
+
+Add `Safeguards.php` to `paths` in `phpstan.safeguards.neon`, with WooCommerce's stubs under `scanFiles` once a safeguard calls WooCommerce, to `scanFiles` in `phpstan.dist.neon`, which leaves its analysis to that profile, and to the PHP 7.4 syntax check's `paths` in `.github/workflows/quality.yml`.
 
 Every further safeguard is another static closure in `register()` that calls `self::is_relaxed()` around its own literal `apply_filters()`, so each filter keeps its hook docblock and the helper's rule has one home. A value other classes read, such as a lock decision, is a public static of the class, and everything else stays protected.
 
@@ -1367,8 +1376,6 @@ composer remove --dev --ignore-platform-req=php+ --no-interaction ahegyes/wp-fra
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
 ```
-
-In `phpstan.safeguards.neon`, delete the whole `scanFiles` key, which lists only those stubs, with its comment.
 
 3. In `dws-plugin-template.php`, delete the `Requires Plugins`, `WC requires at least` and `WC tested up to` headers, and in `tests/Unit/EntryHeadersTest.php` the row that ties `WC tested up to` to the locked WooCommerce.
 

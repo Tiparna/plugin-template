@@ -41,16 +41,6 @@ final class PluginBootTest extends TestCase {
 		self::assertSame( 'skipped', $request['last'], $request['output'] );
 	}
 
-	public function test_the_entry_loads_its_safeguards_before_the_bootstrap_package_and_its_floor_gate(): void {
-		$root       = \dirname( DWS_TPL_FILE );
-		$safeguards = \array_search( $root . '/Safeguards.php', \get_included_files(), true );
-		$bootstrap  = \array_search( $root . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php', \get_included_files(), true );
-
-		self::assertIsInt( $safeguards );
-		self::assertIsInt( $bootstrap );
-		self::assertLessThan( $bootstrap, $safeguards );
-	}
-
 	#[RunInSeparateProcess]
 	public function test_the_debug_constant_logs_every_level(): void {
 		\define( 'DWS_TPL_DEBUG', true );
