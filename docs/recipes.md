@@ -1480,14 +1480,14 @@ use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migra
 	);
 ```
 
-10. In `.wp-env.json`, `.wp-env.tests.json` and `.wp-env.multisite.json`, delete the WooCommerce mapping, and let `afterStart` only activate the plugin, network-wide in the multisite one; `.wp-env.json`'s command takes no `--config`:
+10. In `.wp-env.json`, `.wp-env.tests.json` and `.wp-env.multisite.json`, delete the WooCommerce mapping, and the `afterStart` commands that activate WooCommerce and enable HPOS; `.wp-env.tests.json` is left with:
 
 ```json
 "mappings": {
 	"wp-content/plugins/dws-plugin-template": "."
 },
 "lifecycleScripts": {
-	"afterStart": "node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp plugin activate dws-plugin-template"
+	"afterStart": "node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp core update-db && node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp plugin activate dws-plugin-template --context=cli"
 }
 ```
 
