@@ -5,7 +5,7 @@ A WordPress plugin built on the five wp-framework packages (`ahegyes/wp-framewor
 ## Layout
 
 ```
-dws-plugin-template.php      the entry: the @api DWS_TPL_FILE, the safeguards, then, in one try, bootstrap load.php, the updater, the floor check, the build gate, the autoloader and functions.php, whose catch shows the build notice
+dws-plugin-template.php      the entry: the @api DWS_TPL_FILE, the safeguards, the build gate, whose notice shows where bootstrap load.php or the built scripts are missing, then load.php, the updater, the floor check, the autoloader and functions.php
 Safeguards.php               the safeguards, as static closures, which the entry requires before the floor check
 functions.php                the @api dws_tpl_plugin(), the includes/ loader, then the boot on plugins_loaded 15, the HPOS declaration (false) and deactivation, as static closures
 uninstall.php                the framework's uninstall engine over Plugin::FOOTPRINT, with Options::DELETE_DATA's consent

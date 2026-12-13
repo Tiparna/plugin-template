@@ -1377,7 +1377,6 @@ In `phpstan.safeguards.neon`, delete the whole `scanFiles` key, which lists only
 ```php
 // ... the includes loop ...
 
-// The hooks come last, so an include that throws leaves nothing of the plugin hooked.
 add_action(
 	'plugins_loaded',
 	static function (): void {

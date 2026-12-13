@@ -8,8 +8,9 @@ This document describes how the plugin loads, boots, stores its data and leaves 
 
 1. It defines `DWS_TPL_FILE`.
 2. It requires `Safeguards.php` and registers its safeguards, whose restrictions hold on any runtime that parses the plugin: below the floors, on a partial deploy and when the boot fails.
-3. Inside one `try`, it requires `vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php`, registers the GitHub updater, then checks the `Requires PHP` and `Requires at least` headers. The updater comes first, so a release that lowers the floors still reaches a site below them. On a site below a floor, WordPress's own notice shows and nothing past the safeguards loads.
-4. It requires the autoloader and `functions.php` once the built blocks and assets are present. A missing bootstrap package, build tree or required file throws, which local and development environments rethrow, while every other environment shows users who can activate plugins a notice that the build is incomplete.
+3. It checks that `vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php` and the built blocks and assets are present; where one is missing, it shows users who can activate plugins a notice that the plugin is missing files and loads nothing more.
+4. It requires `load.php`, registers the GitHub updater, then checks the `Requires PHP` and `Requires at least` headers. The updater comes first, so a release that lowers the floors still reaches a site below them. On a site below a floor, WordPress's own notice shows and nothing past the safeguards loads.
+5. It requires the autoloader and `functions.php`. A torn `vendor/` or an include that throws reaches WordPress's own fatal-error handler.
 
 `functions.php` defines the `dws_tpl_plugin()` accessor, requires every `includes/*.php` in name order except those whose names start with `_`, then, from static closures, boots the plugin on `plugins_loaded` at priority 15, after WooCommerce and Action Scheduler have loaded, declares the plugin's WooCommerce feature compatibility and registers the deactivation callback.
 

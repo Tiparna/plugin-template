@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Loads the plugin's safeguards, then the rest of the plugin once the site meets its floors, showing a notice where its build is incomplete.
+ * Loads the plugin's safeguards, registers its updater and, once the site meets its floors, loads its autoloader and functions, showing a notice where its bootstrap package or built scripts are missing.
  *
  * Plugin Name:          DWS Plugin Template
  * Plugin URI:           https://github.com/ahegyes/wordpress-plugin-template
@@ -26,10 +26,6 @@
  * @package DeepWebSolutions\PluginTemplate
  */
 
-use DeepWebSolutions\PluginTemplate\Safeguards;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -43,31 +39,10 @@ defined( 'ABSPATH' ) || exit;
 define( 'DWS_TPL_FILE', __FILE__ );
 
 require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so the restrictions hold on any runtime that parses the plugin.
-Safeguards::register();
+DeepWebSolutions\PluginTemplate\Safeguards::register();
 
-try {
-	$dws_tpl_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
-	if ( ! is_readable( $dws_tpl_bootstrap ) ) { // The floor gate lives in the bootstrap package, so nothing built may load without it.
-		throw new RuntimeException( 'The bootstrap package is missing.' );
-	}
-
-	require_once $dws_tpl_bootstrap;
-	Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-	if ( ! Requirements::check_floors( __FILE__ ) ) {
-		return;
-	}
-
-	if ( ! is_readable( __DIR__ . '/blocks/build/blocks-manifest.php' ) || ! is_readable( __DIR__ . '/assets/build/editor.asset.php' ) ) { // A checkout that skipped the script build would load without its blocks and scripts.
-		throw new RuntimeException( 'The blocks or the scripts are not built.' );
-	}
-
-	require_once __DIR__ . '/vendor/autoload.php';
-	require_once __DIR__ . '/functions.php';
-} catch ( Throwable $error ) { // PHP throws an Error for a missing required file, so an incomplete build lands here.
-	if ( function_exists( 'wp_get_environment_type' ) && in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) {
-		throw $error;
-	}
-
+$dws_tpl_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+if ( ! is_readable( $dws_tpl_bootstrap ) || ! is_readable( __DIR__ . '/blocks/build/blocks-manifest.php' ) || ! is_readable( __DIR__ . '/assets/build/editor.asset.php' ) ) { // The floor gate lives in the bootstrap package, and a checkout that skipped the script build lacks its blocks and scripts, so nothing built may load.
 	add_action(
 		'all_admin_notices',
 		static function (): void {
@@ -76,4 +51,14 @@ try {
 			}
 		}
 	);
+	return;
 }
+
+require_once $dws_tpl_bootstrap;
+DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+if ( ! DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
+	return;
+}
+
+require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/functions.php';
