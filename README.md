@@ -15,7 +15,7 @@ Create the plugin's repository from this template with GitHub's **Use this templ
 | `plugin-slug` | `acme-orders-for-woocommerce` | the text domain, the root of the hook names in snake case, and the names of the entry file and the release zip |
 | `php-namespace` | `AcmeOrders` | the namespace segment after `DeepWebSolutions\` |
 | `prefix` | `dws_aowc` | the prefix of the global functions and constants, and of the names the plugin stores its data under |
-| `wp-env-port` | `8831` | the development site's port; the tests and multisite sites take the next two |
+| `wp-env-port` | `8831` | the development site's port; the tests, multisite, Redis and SQLite sites and the Redis server take the next five |
 
 The workflow:
 - renames the entry file and replaces the template's names, description, prefix and ports in every tracked file outside `.github/workflows/`, which read the slug from `composer.json` instead, since GitHub refuses the workflow's own token for workflow changes;
@@ -31,7 +31,7 @@ Then turn on private vulnerability reporting and Dependabot alerts in the new re
 - The prefix is `dws_` and one segment of up to 28 lowercase letters and digits, such as `dws_lpmwc`, so no plugin's `{prefix}_` starts with another's and the framework's identity, which takes at most 32 characters, accepts it; the framework's admin notices refuse `dws_network` and `dws_hidden`; a WooCommerce plugin's segment ends in `wc`.
 - The namespace is flat: `DeepWebSolutions\<Name>\`, with no segment in between.
 - The repository is `wc-<name>` for a WooCommerce plugin and `wp-<name>` otherwise, as the plugin mirrors are named, and the fill-in names the Composer package `<owner>/<repository>` and the npm package `@<owner>/<repository>` after it.
-- Each plugin takes its own three consecutive wp-env ports, for its development, tests and multisite sites, apart from 8888 and 8889, which wp-env uses by default, and the template's own 8811, 8812 and 8813.
+- Each plugin takes its own six consecutive ports, for its development, tests, multisite, Redis and SQLite sites and its Redis server, apart from 8888 and 8889, which wp-env uses by default, and the template's own 8811 to 8816.
 
 ## Working on the template
 

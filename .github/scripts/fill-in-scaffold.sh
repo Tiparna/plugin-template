@@ -26,10 +26,16 @@ done
 # identity takes a prefix of at most 32 characters, which Quality's rehearsal at the cap checks, and its admin notices
 # refuse a network or hidden segment.
 [[ $PREFIX =~ ^dws_[a-z0-9]{1,28}$ && $PREFIX != dws_network && $PREFIX != dws_hidden ]] || fail 'prefix must match ^dws_[a-z0-9]{1,28}$ and must not be dws_network or dws_hidden.'
-# The ports land in JSON numbers, where a leading zero is invalid, and the tests and multisite environments take the
-# next two; none may be the template's own 8811, 8812 or 8813, which the leftover check below refuses.
-[[ $PORT =~ ^[1-9][0-9]{0,4}$ && $PORT -le 65533 && ( $PORT -lt 8809 || $PORT -gt 8813 ) ]] ||
-	fail 'wp-env-port must be 1-65533 with no leading zero, and neither it nor the next two ports may be 8811, 8812 or 8813.'
+# The ports land in JSON numbers, where a leading zero is invalid, and the tests, multisite, Redis and SQLite
+# environments and the Redis server take the next five; none may be the template's own 8811 to 8816, which the leftover
+# check below refuses.
+[[ $PORT =~ ^[1-9][0-9]{0,4}$ && $PORT -le 65530 && ( $PORT -lt 8806 || $PORT -gt 8816 ) ]] ||
+	fail 'wp-env-port must be 1-65530 with no leading zero, and neither it nor the next five ports may be 8811 to 8816.'
+# The port sweep and its leftover check below take any of 8811 to 8816 standing as a number of its own for one of the
+# template's ports, so no other input may hold one; the check is the sweep's own byte-wise Perl match.
+for input in "$PLUGIN_NAME" "$DESCRIPTION" "$SLUG" "$NS" "$PREFIX" "$REPO"; do
+	perl -e 'exit( $ARGV[0] =~ /\b881[1-6]\b/ ? 1 : 0 )' -- "$input" || fail 'No input but wp-env-port may hold 8811 to 8816 as a number of its own.'
+done
 # WordPress skips a plugin whose name is blank and strips tags from the name it shows, and the name lands in
 # single-quoted PHP and JavaScript strings.
 name_breakers="['\\\$/<>]"
@@ -39,8 +45,6 @@ name_breakers="['\\\$/<>]"
 
 export SCREAMING_PREFIX="${PREFIX^^}"
 export HOOK_ROOT="${SLUG//-/_}"
-export TESTS_PORT=$(( PORT + 1 ))
-export MULTISITE_PORT=$(( PORT + 2 ))
 export REPO_NAME="${REPO#*/}"
 # Composer and npm accept only lowercase package names, which the sweep takes from the repository.
 export REPO="${REPO,,}"
@@ -74,7 +78,7 @@ git ls-files -z -- . ':!.github/workflows/' ':!.github/scripts/fill-in-scaffold.
 # shellcheck disable=SC2016
 git ls-files -z -- . ':!.github/workflows/' ':!.github/scripts/fill-in-scaffold.sh' ':!composer.lock' ':!package-lock.json' | xargs -0 perl -pi -e '
 	BEGIN { @ARGV = grep { ! -l $_ } @ARGV }
-	s/\b(881[123])\b/8811 == $1 ? $ENV{PORT} : 8812 == $1 ? $ENV{TESTS_PORT} : $ENV{MULTISITE_PORT}/ge;
+	s/\b(881[1-6])\b/$ENV{PORT} + $1 - 8811/ge;
 '
 
 # The description goes in after the port sweep, which would rewrite a port number in it.
@@ -95,7 +99,7 @@ composer validate --strict
 php -l "$SLUG.php"
 php -l uninstall.php
 # shellcheck disable=SC2016
-for swept_json in .wp-env.json .wp-env.tests.json .wp-env.multisite.json composer.json package.json package-lock.json; do
+for swept_json in .wp-env.json .wp-env.tests.json .wp-env.multisite.json .wp-env.redis.json .wp-env.sqlite.json composer.json package.json package-lock.json; do
 	php -r 'json_decode( (string) file_get_contents( $argv[1] ), false, 512, JSON_THROW_ON_ERROR );' "$swept_json"
 done
 
@@ -113,7 +117,7 @@ if git grep -n -I -F -e "$TEMPLATE_DESCRIPTION" -- . ':!.github/scripts/fill-in-
 	echo "::error::The fill-in left the template's description above."
 	status=1
 fi
-if git grep -n -I -w -E '881[123]' -- . ':!.github/scripts/fill-in-scaffold.sh' ':!composer.lock' ':!package-lock.json'; then
+if git grep -n -I -w -E '881[1-6]' -- . ':!.github/scripts/fill-in-scaffold.sh' ':!composer.lock' ':!package-lock.json'; then
 	echo "::error::The fill-in left the template's ports above."
 	status=1
 fi
