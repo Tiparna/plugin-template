@@ -89,7 +89,7 @@ jobs:
           NS: AcmeOrders
           # The rehearsal fills in the longest prefix the script accepts, so its Unit run fails once the framework refuses it.
           PREFIX: dws_acmeextraordinarysalesorders
-          PORT: '8831'
+          PORT: '8840'
           REPO: acme/acme-orders
         run: .github/scripts/fill-in-scaffold.sh
       - name: Install and scope the filled-in plugin

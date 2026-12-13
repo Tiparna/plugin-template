@@ -15,7 +15,7 @@ Create the plugin's repository from this template with GitHub's **Use this templ
 | `plugin-slug` | `acme-orders-for-woocommerce` | the text domain, the root of the hook names in snake case, and the names of the entry file and the release zip |
 | `php-namespace` | `AcmeOrders` | the namespace segment after `DeepWebSolutions\` |
 | `prefix` | `dws_aowc` | the prefix of the global functions and constants, and of the names the plugin stores its data under |
-| `wp-env-port` | `8831` | the development site's port; the tests, multisite, Redis and SQLite sites and the Redis server take the next five |
+| `wp-env-port` | `8840` | the development site's port; the tests, multisite, Redis and SQLite sites and the Redis server take the next five |
 
 The workflow:
 - renames the entry file and replaces the template's names, description, prefix and ports in every tracked file outside `.github/workflows/`, which read the slug from `composer.json` instead, since GitHub refuses the workflow's own token for workflow changes;
