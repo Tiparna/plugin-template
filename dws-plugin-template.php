@@ -6,7 +6,7 @@
  * Plugin URI:           https://github.com/ahegyes/wordpress-plugin-template
  * Description:          WordPress plugins on the wp-framework packages start here, from one tested anatomy, so all are built alike and a fix found in one applies to all.
  * Version:              1.0.0
- * Requires at least:    7.1
+ * Requires at least:    7.2
  * Tested up to:         7.2
  * Requires PHP:         8.5
  * Requires Plugins:     woocommerce
@@ -41,7 +41,6 @@ defined( 'ABSPATH' ) || exit;
  * @version 1.0.0
  */
 define( 'DWS_TPL_FILE', __FILE__ );
-load_plugin_textdomain( 'dws-plugin-template', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- WordPress registers languages/ itself only for plugins it does not network-activate.
 
 require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so the restrictions hold on any runtime that parses the plugin.
 Safeguards::register();

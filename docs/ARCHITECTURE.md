@@ -6,7 +6,7 @@ This document describes how the plugin loads, boots, stores its data and leaves 
 
 `dws-plugin-template.php` is the only file WordPress includes, and it parses on PHP 7.4 so that a site below the floors gets a notice instead of a fatal error; `phpstan.safeguards.neon` analyzes it with `Safeguards.php` at PHP 7.4 and the oldest WordPress the bootstrap package runs on:
 
-1. It defines `DWS_TPL_FILE` and registers `languages/`, which WordPress skips for a network-activated plugin.
+1. It defines `DWS_TPL_FILE`.
 2. It requires `Safeguards.php` and registers its safeguards, whose restrictions hold on any runtime that parses the plugin: below the floors, on a partial deploy and when the boot fails.
 3. Inside one `try`, it requires `vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php`, registers the GitHub updater, then checks the `Requires PHP` and `Requires at least` headers. The updater comes first, so a release that lowers the floors still reaches a site below them. On a site below a floor, WordPress's own notice shows and nothing past the safeguards loads.
 4. It requires the autoloader and `functions.php` once the built blocks and assets are present. A missing bootstrap package, build tree or required file throws, which local and development environments rethrow, while every other environment shows users who can activate plugins a notice that the build is incomplete.
