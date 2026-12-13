@@ -22,7 +22,7 @@ final class PluginBootTest extends TestCase {
 	public function test_the_plugin_boots_and_skips_the_greeting_while_its_gate_is_off(): void {
 		$plugin = dws_tpl_plugin();
 
-		self::assertSame( 'booted', $plugin->boundary->status );
+		self::assertSame( 'succeeded', $plugin->boundary->status );
 		self::assertSame( GreetingFeature::should_load() ? array() : array( GreetingFeature::class ), $plugin->kernel?->skipped );
 	}
 
