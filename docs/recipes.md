@@ -1472,7 +1472,7 @@ use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migra
 	);
 ```
 
-10. In `.wp-env.json`, `.wp-env.tests.json` and `.wp-env.multisite.json`, delete the WooCommerce mapping, and the `afterStart` commands that activate WooCommerce and enable HPOS; `.wp-env.tests.json` is left with:
+10. In `.wp-env.json`, `.wp-env.tests.json`, `.wp-env.multisite.json`, `.wp-env.redis.json` and `.wp-env.sqlite.json`, delete the WooCommerce mapping, and the `afterStart` commands that activate WooCommerce and enable HPOS; `.wp-env.tests.json` is left with:
 
 ```json
 "mappings": {

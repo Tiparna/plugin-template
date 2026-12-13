@@ -8,6 +8,8 @@ Install the dependencies on the PHP, Node and npm versions the README lists, the
 npm run setup
 npm run quality-check:all
 composer test:integration:multisite
+composer test:integration:redis
+composer test:integration:sqlite
 npm run audit
 actionlint
 zizmor .github/
