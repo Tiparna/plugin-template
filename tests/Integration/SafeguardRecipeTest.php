@@ -3,7 +3,7 @@
 namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
 
 use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\RecipeSafeguards;
+use DeepWebSolutions\PluginTemplate\Safeguards;
 use PHPUnit\Framework\Attributes\AfterClass;
 use PHPUnit\Framework\Attributes\BeforeClass;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -20,19 +20,19 @@ final class SafeguardRecipeTest extends TestCase {
 			self::assertArrayHasKey( 1, $block, "docs/recipes.md holds no PHP file defining $marker." );
 
 			$file = (string) \tempnam( \sys_get_temp_dir(), \str_replace( '_', '-', Plugin::PREFIX ) . '-safeguard-recipe-' );
-			\file_put_contents( $file, \str_replace( 'final class Safeguards ', 'final class RecipeSafeguards ', $block[1] ) ); // The plugin's own Safeguards class is loaded already.
+			\file_put_contents( $file, $block[1] );
 			require_once $file;
 			\unlink( $file );
 		}
 
-		RecipeSafeguards::register();
+		Safeguards::register();
 	}
 
 	#[AfterClass]
 	public static function remove_the_recipes_safeguard(): void {
 		foreach ( $GLOBALS['wp_filter']['map_meta_cap']->callbacks as $priority => $callbacks ) {
 			foreach ( $callbacks as $callback ) {
-				if ( $callback['function'] instanceof \Closure && RecipeSafeguards::class === new \ReflectionFunction( $callback['function'] )->getClosureScopeClass()?->getName() ) {
+				if ( $callback['function'] instanceof \Closure && Safeguards::class === new \ReflectionFunction( $callback['function'] )->getClosureScopeClass()?->getName() ) {
 					remove_filter( 'map_meta_cap', $callback['function'], $priority );
 				}
 			}

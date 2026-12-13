@@ -1,6 +1,6 @@
 # Recipes
 
-These are the changes most plugins built from this template make, each as the files to add or change. A recipe that stores data lists its keys for `Plugin::FOOTPRINT`, which no check enforces beyond the option constants `FootprintTest` covers. Options, transients and user meta under the plugin's `dws_tpl_` prefix are in the footprint already; meta on posts, terms, comments or orders needs its own `meta_prefixes` entry per object type.
+These are the changes most plugins built from this template make, each as the files to add or change. A recipe that stores data adds to `Plugin::FOOTPRINT` the keys its prefixes do not already cover, as AGENTS.md's convention 6 describes, which no check enforces beyond the option constants `FootprintTest` covers.
 
 - [A safeguard](#a-safeguard)
 - [A one-time notice](#a-one-time-notice)
@@ -27,7 +27,7 @@ These are the changes most plugins built from this template make, each as the fi
 
 A safeguard is a restriction that holds even when the rest of the plugin fails to load, such as a capability that stays locked unless the plugin unlocks it. It lives in `Safeguards.php` at the plugin's root, which the entry file requires by path before the floor gate and the autoloader, so it calls only WordPress, what its class defines, and WooCommerce where the plugin requires it. Each safeguard is a static closure, which no code can remove by name, so the plugin relaxes it only through the safeguard's own filter, with an explicit `false`, and only after `dws_plugin_template/boot/succeeded`, which fires once the plugin has booted, so a half-loaded build never relaxes it.
 
-Replace `Safeguards.php` with the class below, its helper and the safeguard. The file runs on any runtime that parses the plugin, so it must parse on PHP 7.4 and call only what its hook hands it, WordPress APIs present at the oldest WordPress the bootstrap package runs on and WooCommerce APIs present since 3.6, guarding anything newer with `function_exists()` or `method_exists()`. WordPress loads the plugin while WooCommerce is inactive, so a safeguard that calls WooCommerce is hooked only once WooCommerce has loaded, as shown after the file. `phpstan.safeguards.neon` checks the WordPress floor, and review the WooCommerce one:
+Add `Safeguards.php` at the plugin's root, holding the class below, its helper and the safeguard. It follows AGENTS.md's convention 7, which says what it may call, how a safeguard that calls WooCommerce is hooked and which floors PHPStan and review check:
 
 ```php
 <?php declare( strict_types=1 );
@@ -114,9 +114,18 @@ final class Safeguards {
 }
 ```
 
+In the entry file, require it and register its safeguards before the build check, so they hold below the floors and on an incomplete build:
+
+```php
+require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so the restrictions hold on any runtime that parses the plugin.
+DeepWebSolutions\PluginTemplate\Safeguards::register();
+```
+
+Add `Safeguards.php` to `paths` in `phpstan.safeguards.neon`, with WooCommerce's stubs under `scanFiles` once a safeguard calls WooCommerce, to `scanFiles` in `phpstan.dist.neon`, which leaves its analysis to that profile, and to the PHP 7.4 syntax check's `paths` in `.github/workflows/quality.yml`.
+
 Every further safeguard is another static closure in `register()` that calls `self::is_relaxed()` around its own literal `apply_filters()`, so each filter keeps its hook docblock and the helper's rule has one home. A value other classes read, such as a lock decision, is a public static of the class, and everything else stays protected.
 
-A safeguard that calls WooCommerce is hooked from one closure, which `register()` runs once WooCommerce has loaded. WooCommerce fires `woocommerce_loaded` once every plugin has loaded, and never while it is inactive, but the request that activates the plugin includes the file after that, so `register()` checks first. A request that activates WooCommerce too never fires it, so these safeguards hold from the next request. Add the closure to `register()`, and hook each such safeguard in its body:
+Hook a safeguard that calls WooCommerce as AGENTS.md's convention 7 describes. A request that activates WooCommerce too never fires `woocommerce_loaded`, so these safeguards hold from the next request. Add the closure to `register()`, and hook each such safeguard in its body:
 
 ```php
 $add_woocommerce_safeguards = static function (): void {
@@ -385,8 +394,8 @@ namespace DeepWebSolutions\PluginTemplate;
 
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\AdminPage\OptionsPage;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\AdminPage\OptionsPageDefinitionInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPage;
+use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPageDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -435,11 +444,11 @@ final class SettingsPage implements ComponentInterface, OptionsPageDefinitionInt
 	#[\Override]
 	public function get_options_page( string $page_id ): array {
 		return array(
-			'parent'     => 'options-general.php',
-			'capability' => 'manage_options',
-			'page_title' => __( 'DWS Plugin Template', 'dws-plugin-template' ),
-			'menu_title' => __( 'DWS Plugin Template', 'dws-plugin-template' ),
-			'tabs'       => array(
+			'parent_slug' => 'options-general.php',
+			'capability'  => 'manage_options',
+			'page_title'  => __( 'DWS Plugin Template', 'dws-plugin-template' ),
+			'menu_title'  => __( 'DWS Plugin Template', 'dws-plugin-template' ),
+			'tabs'        => array(
 				array(
 					'slug'  => 'general',
 					'title' => __( 'General', 'dws-plugin-template' ),
@@ -693,10 +702,9 @@ A section on an existing WooCommerce tab, here the Payments tab (`checkout`), ho
 
 namespace DeepWebSolutions\PluginTemplate;
 
-use Automattic\WooCommerce\Admin\Settings\SettingsSectionRegistry;
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSection;
+use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -706,7 +714,7 @@ use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerc
  * @since   1.0.0
  * @version 1.0.0
  */
-final class PaymentSettings implements ComponentInterface, SectionFieldsDefinitionInterface {
+final class PaymentSettings implements ComponentInterface, SettingsSectionDefinitionInterface {
 	// region INHERITED METHODS
 
 	/**
@@ -717,8 +725,19 @@ final class PaymentSettings implements ComponentInterface, SectionFieldsDefiniti
 	 */
 	#[\Override]
 	public function register_hooks(): void {
-		add_action( 'woocommerce_settings_sections_registration', array( $this, 'register_section' ) );
+		new SettingsSection( Plugin::PREFIX, 'checkout', $this )->register_hooks();
 		add_filter( 'plugin_action_links_' . plugin_basename( DWS_TPL_FILE ), array( $this, 'add_settings_link' ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 */
+	#[\Override]
+	public function get_settings_section( string $tab_id, string $section_id ): array {
+		return array( 'label' => __( 'DWS Plugin Template', 'dws-plugin-template' ) );
 	}
 
 	/**
@@ -768,29 +787,6 @@ final class PaymentSettings implements ComponentInterface, SectionFieldsDefiniti
 	// endregion
 
 	// region HOOKS
-
-	/**
-	 * Registers the plugin's section on the Payments tab.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @param   SettingsSectionRegistry $registry WooCommerce's registry of settings sections.
-	 *
-	 * @return  void
-	 */
-	public function register_section( SettingsSectionRegistry $registry ): void {
-		$registry->register(
-			new SettingsSection(
-				Plugin::PREFIX,
-				array(
-					'tab'   => 'checkout',
-					'label' => __( 'DWS Plugin Template', 'dws-plugin-template' ),
-				),
-				$this
-			)
-		);
-	}
 
 	/**
 	 * Adds the link to the plugin's section to its row on the Plugins screen.
@@ -1069,7 +1065,6 @@ A decision is the usual first entry. `includes/greeting.php` declares `dws_tpl_s
 - Name it for the decision with the hook rules' predicates, `should_` for a decision a listener can change, `is_`, `has_` or `are_` for a state and `can_` for a capability, and type its return.
 - Keep the function defined and have the static answer no until the plugin has booted, as `should_show()` does until `dws_plugin_template/boot/succeeded` has fired, so the function never reaches WooCommerce where it is inactive or where the boot failed.
 - Expose no reader for a setting the decision reads, nor a generic `dws_tpl_get_option( $key )`, which would make every key, type and default contract. Another plugin that needs a stored value reads it through `get_option()` on the option's name.
-- Another plugin calls the function no earlier than `plugins_loaded`, or than the hook its docblock names, such as `wp_loaded` for the greeting's, and behind `function_exists()`, as AGENTS.md's add-on convention asks of every `@api` function, since the plugin may load later or stay active below its floors without defining it.
 - Tag the function `@api`, which `GlobalsTest` checks, and give it an Integration row. It is contract from its first release, so a break of it ships as the next major, as AGENTS.md's Contract section says.
 
 ## A filter at a decision point
@@ -1203,7 +1198,7 @@ A released interface freezes, since a new method breaks every implementer, so a 
 
 4. Register and decide:
 
-- A built-in format registers itself in its component's `register_hooks()`, so a format whose component is gated off never registers and its lookup returns `null`. Another plugin registers its own on `dws_plugin_template/boot/succeeded`, once every component has registered, adding that callback before `plugins_loaded` reaches priority 15, where this plugin boots and fires the action.
+- A built-in format registers itself in its component's `register_hooks()`, so a format whose component is gated off never registers and its lookup returns `null`. Another plugin registers its own on `dws_plugin_template/boot/succeeded`, as AGENTS.md's add-on convention says.
 - Read the set only when deciding or rendering, never in `register_hooks()`, where later components and other plugins have not registered yet. Nothing seals it, so a late registration takes part in every later decision.
 - One callback decides through the set, here the export, which writes in the format the site chose, `ExportFormats::get( $chosen )?->write( $customer_id )`, so a new format needs no callback of its own. Log a `Throwable` from another plugin's format and treat it as no format.
 - Never add a function per format: the three functions serve every format the set will hold.
@@ -1281,7 +1276,7 @@ const DWS_TPL_LIMIT = 10;
 
 A plugin listed on wordpress.org gets its updates and its language packs from there, so it drops the GitHub updater's header and adds the directory's `readme.txt`.
 
-1. In the entry file, delete the `Update URI` header, which turns the bundled updater inert, the `Tested up to` header, which only that updater reads and Plugin Check refuses beside a `readme.txt`, with `EntryHeadersTest`'s row for it, and the `load_plugin_textdomain()` line, since language packs load just in time.
+1. In the entry file, delete the `Update URI` header, which turns the bundled updater inert, the `Tested up to` header, which only that updater reads and Plugin Check refuses beside a `readme.txt`, with `EntryHeadersTest`'s row for it.
 2. Add `readme.txt`, whose `Stable tag` the release checks against the `Version` header, whose floors repeat the entry file's headers, and whose changelog block `composer changelog:write` fills:
 
 ```text
@@ -1368,8 +1363,6 @@ composer remove --dev --ignore-platform-req=php+ --no-interaction ahegyes/wp-fra
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
 ```
 
-In `phpstan.safeguards.neon`, delete the whole `scanFiles` key, which lists only those stubs, with its comment.
-
 3. In `dws-plugin-template.php`, delete the `Requires Plugins`, `WC requires at least` and `WC tested up to` headers, and in `tests/Unit/EntryHeadersTest.php` the row that ties `WC tested up to` to the locked WooCommerce.
 
 4. In `functions.php`, delete the `FeaturesUtil` import, the `before_woocommerce_init` closure and the file docblock's clause on WooCommerce feature compatibility, so the hooks after the includes loop read:
@@ -1377,7 +1370,6 @@ In `phpstan.safeguards.neon`, delete the whole `scanFiles` key, which lists only
 ```php
 // ... the includes loop ...
 
-// The hooks come last, so an include that throws leaves nothing of the plugin hooked.
 add_action(
 	'plugins_loaded',
 	static function (): void {
@@ -1393,7 +1385,7 @@ register_deactivation_hook(
 );
 ```
 
-5. In `src/Plugin.php`, log through core's `ErrorLogLogger`, which drops records below warning unless `WP_DEBUG` is on, so `DWS_TPL_DEBUG` goes. Compose without the WooCommerce check, and leave the greeting out of `COMPONENTS`:
+5. In `src/Plugin.php`, log through core's `ErrorLogLogger`, which drops records below warning unless `WP_DEBUG` is on and takes the same threshold, so `DWS_TPL_DEBUG` still logs every level. Compose without the WooCommerce check, and leave the greeting out of `COMPONENTS`:
 
 ```php
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
@@ -1418,7 +1410,7 @@ use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migra
 
 	public function __construct() {
 		$this->identity  = new PluginIdentity( DWS_TPL_FILE, self::SLUG, self::PREFIX );
-		$this->logger    = new ErrorLogLogger( $this->identity );
+		$this->logger    = new ErrorLogLogger( $this->identity, \defined( 'DWS_TPL_DEBUG' ) && true === \constant( 'DWS_TPL_DEBUG' ) ? 'debug' : null );
 		$this->scheduler = new Scheduler( $this->identity );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
@@ -1480,14 +1472,14 @@ use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migra
 	);
 ```
 
-10. In `.wp-env.json`, `.wp-env.tests.json` and `.wp-env.multisite.json`, delete the WooCommerce mapping, and let `afterStart` only activate the plugin, network-wide in the multisite one; `.wp-env.json`'s command takes no `--config`:
+10. In `.wp-env.json`, `.wp-env.tests.json` and `.wp-env.multisite.json`, delete the WooCommerce mapping, and the `afterStart` commands that activate WooCommerce and enable HPOS; `.wp-env.tests.json` is left with:
 
 ```json
 "mappings": {
 	"wp-content/plugins/dws-plugin-template": "."
 },
 "lifecycleScripts": {
-	"afterStart": "node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp plugin activate dws-plugin-template"
+	"afterStart": "node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp core update-db && node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp plugin activate dws-plugin-template --context=cli"
 }
 ```
 
@@ -1495,7 +1487,7 @@ use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migra
 - Delete `tests/EndToEnd/without-woocommerce.spec.ts` and `tests/Support/OrderStorageTrait.php`.
 - `OptionsTest` and the Integration `MigrationsTest` read and seed `Options::LIMIT` where they read the greeting's keys, and a malformed limit reads its default 1.
 - `UninstallTest`, `PartialDeployTest` and `MultisiteTest` keep their consent rows, since the consent keeps its option; `UninstallTest` seeds and asserts no Action Scheduler action.
-- `PluginBootTest` expects nothing in `$plugin->kernel->skipped`, and drops the compatibility declaration's row, the `DWS_TPL_DEBUG` row with its `get_threshold()` helper, and the `GreetingFeature`, `PluginIdentity`, `WooCommerceLogger` and `RunInSeparateProcess` imports.
+- `PluginBootTest` expects nothing in `$plugin->kernel->skipped`, and drops the compatibility declaration's row and the `GreetingFeature` import.
 - `SettingsTest` covers `SettingsPage` in place of `Settings` and builds `new OptionsPage( $identity, Plugin::PREFIX, new SettingsPage( $identity ) )` over `new PluginIdentity( DWS_TPL_FILE, Plugin::SLUG, Plugin::PREFIX )` and renders it through `render_page()`, which first needs `wp-admin/includes/template.php`. It saves as `options.php` does: with `$GLOBALS['pagenow']` set to `options.php` and `$_REQUEST['option_page']` to `dws_tpl_general`, it calls `register_settings()`, then `update_option()` for each of the tab's options, with null for one the form did not post. `tearDownAfterClass()` removes each field's `pre_update_option_` filter and the group's `option_page_capability_` filter, and unregisters each setting.
 - `tests/EndToEnd/settings.spec.ts` drives the page's limit field at `options-general.php?page=dws_tpl` with the same keyboard checks, scoping axe to `form[action="options.php"]`, and expects WordPress's "Settings saved." after each save.
 

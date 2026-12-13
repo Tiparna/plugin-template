@@ -64,7 +64,7 @@ final class GreetingFeatureTest extends TestCase {
 			do_action( 'woocommerce_account_dashboard' );
 			$dashboard = (string) \ob_get_clean();
 
-			self::assertSame( 'booted', $plugin->boundary->status );
+			self::assertSame( 'succeeded', $plugin->boundary->status );
 			self::assertSame( array(), $plugin->kernel?->skipped );
 			self::assertStringContainsString( 'Welcome back.', $dashboard );
 		} finally {

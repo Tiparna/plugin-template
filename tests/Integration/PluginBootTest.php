@@ -6,11 +6,8 @@ use DeepWebSolutions\PluginTemplate\Greeting\GreetingFeature;
 use DeepWebSolutions\PluginTemplate\Migrations;
 use DeepWebSolutions\PluginTemplate\Plugin;
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
 use DeepWebSolutions\PluginTemplate\Tests\Support\RunsRequestsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 #[CoversNothing]
@@ -22,7 +19,7 @@ final class PluginBootTest extends TestCase {
 	public function test_the_plugin_boots_and_skips_the_greeting_while_its_gate_is_off(): void {
 		$plugin = dws_tpl_plugin();
 
-		self::assertSame( 'booted', $plugin->boundary->status );
+		self::assertSame( 'succeeded', $plugin->boundary->status );
 		self::assertSame( GreetingFeature::should_load() ? array() : array( GreetingFeature::class ), $plugin->kernel?->skipped );
 	}
 
@@ -39,25 +36,6 @@ final class PluginBootTest extends TestCase {
 
 		self::assertSame( 0, $request['status'], $request['output'] );
 		self::assertSame( 'skipped', $request['last'], $request['output'] );
-	}
-
-	public function test_the_entry_loads_its_safeguards_before_the_bootstrap_package_and_its_floor_gate(): void {
-		$root       = \dirname( DWS_TPL_FILE );
-		$safeguards = \array_search( $root . '/Safeguards.php', \get_included_files(), true );
-		$bootstrap  = \array_search( $root . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php', \get_included_files(), true );
-
-		self::assertIsInt( $safeguards );
-		self::assertIsInt( $bootstrap );
-		self::assertLessThan( $bootstrap, $safeguards );
-	}
-
-	#[RunInSeparateProcess]
-	public function test_the_debug_constant_logs_every_level(): void {
-		\define( 'DWS_TPL_DEBUG', true );
-		$logger = new \ReflectionProperty( Plugin::class, 'logger' )->getValue( new Plugin() );
-
-		self::assertInstanceOf( WooCommerceLogger::class, $logger );
-		self::assertSame( self::get_threshold( new WooCommerceLogger( new PluginIdentity( DWS_TPL_FILE, Plugin::SLUG, Plugin::PREFIX ), 'debug' ) ), self::get_threshold( $logger ) );
 	}
 
 	public function test_a_request_brings_the_stored_data_to_the_revision_of_the_code(): void {
@@ -79,9 +57,5 @@ final class PluginBootTest extends TestCase {
 
 		self::assertSame( 0, $request['status'], $request['output'] );
 		self::assertSame( 'ended', $request['last'], $request['output'] );
-	}
-
-	protected static function get_threshold( WooCommerceLogger $logger ): mixed {
-		return new \ReflectionProperty( WooCommerceLogger::class, 'threshold' )->getValue( $logger );
 	}
 }

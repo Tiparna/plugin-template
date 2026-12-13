@@ -57,10 +57,9 @@ git rm --quiet tests/Integration/SafeguardRecipeTest.php
 git mv dws-plugin-template.php "$SLUG.php"
 
 # GitHub refuses a GITHUB_TOKEN push that changes a workflow, so the workflows read the slug from composer.json
-# instead. The BEGIN filter drops symlinks (CLAUDE.md -> AGENTS.md), which in-place editing would turn into files.
+# instead.
 # shellcheck disable=SC2016
 git ls-files -z -- . ':!.github/workflows/' ':!.github/scripts/fill-in-scaffold.sh' | xargs -0 perl -pi -e '
-	BEGIN { @ARGV = grep { ! -l $_ } @ARGV }
 	s{ahegyes/wordpress-plugin-template}{$ENV{REPO}}g;
 	s/^# wordpress-plugin-template$/# $ENV{REPO_NAME}/;
 	s/dws-plugin-template/$ENV{SLUG}/g;
