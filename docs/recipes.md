@@ -1386,7 +1386,7 @@ register_deactivation_hook(
 );
 ```
 
-5. In `src/Plugin.php`, log through core's `ErrorLogLogger`, which drops records below warning unless `WP_DEBUG` is on, so `DWS_TPL_DEBUG` goes. Compose without the WooCommerce check, and leave the greeting out of `COMPONENTS`:
+5. In `src/Plugin.php`, log through core's `ErrorLogLogger`, which drops records below warning unless `WP_DEBUG` is on and takes the same threshold, so `DWS_TPL_DEBUG` still logs every level. Compose without the WooCommerce check, and leave the greeting out of `COMPONENTS`:
 
 ```php
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
@@ -1411,7 +1411,7 @@ use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migra
 
 	public function __construct() {
 		$this->identity  = new PluginIdentity( DWS_TPL_FILE, self::SLUG, self::PREFIX );
-		$this->logger    = new ErrorLogLogger( $this->identity );
+		$this->logger    = new ErrorLogLogger( $this->identity, \defined( 'DWS_TPL_DEBUG' ) && true === \constant( 'DWS_TPL_DEBUG' ) ? 'debug' : null );
 		$this->scheduler = new Scheduler( $this->identity );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
@@ -1488,7 +1488,7 @@ use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migra
 - Delete `tests/EndToEnd/without-woocommerce.spec.ts` and `tests/Support/OrderStorageTrait.php`.
 - `OptionsTest` and the Integration `MigrationsTest` read and seed `Options::LIMIT` where they read the greeting's keys, and a malformed limit reads its default 1.
 - `UninstallTest`, `PartialDeployTest` and `MultisiteTest` keep their consent rows, since the consent keeps its option; `UninstallTest` seeds and asserts no Action Scheduler action.
-- `PluginBootTest` expects nothing in `$plugin->kernel->skipped`, and drops the compatibility declaration's row, the `DWS_TPL_DEBUG` row with its `get_threshold()` helper, and the `GreetingFeature`, `PluginIdentity`, `WooCommerceLogger` and `RunInSeparateProcess` imports.
+- `PluginBootTest` expects nothing in `$plugin->kernel->skipped`, drops the compatibility declaration's row and the `GreetingFeature` import, and reads `ErrorLogLogger` in place of `WooCommerceLogger` in the `DWS_TPL_DEBUG` row and its `get_threshold()` helper.
 - `SettingsTest` covers `SettingsPage` in place of `Settings` and builds `new OptionsPage( $identity, Plugin::PREFIX, new SettingsPage( $identity ) )` over `new PluginIdentity( DWS_TPL_FILE, Plugin::SLUG, Plugin::PREFIX )` and renders it through `render_page()`, which first needs `wp-admin/includes/template.php`. It saves as `options.php` does: with `$GLOBALS['pagenow']` set to `options.php` and `$_REQUEST['option_page']` to `dws_tpl_general`, it calls `register_settings()`, then `update_option()` for each of the tab's options, with null for one the form did not post. `tearDownAfterClass()` removes each field's `pre_update_option_` filter and the group's `option_page_capability_` filter, and unregisters each setting.
 - `tests/EndToEnd/settings.spec.ts` drives the page's limit field at `options-general.php?page=dws_tpl` with the same keyboard checks, scoping axe to `form[action="options.php"]`, and expects WordPress's "Settings saved." after each save.
 
