@@ -702,10 +702,9 @@ A section on an existing WooCommerce tab, here the Payments tab (`checkout`), ho
 
 namespace DeepWebSolutions\PluginTemplate;
 
-use Automattic\WooCommerce\Admin\Settings\SettingsSectionRegistry;
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
 use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSection;
+use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -715,7 +714,7 @@ use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerc
  * @since   1.0.0
  * @version 1.0.0
  */
-final class PaymentSettings implements ComponentInterface, SectionFieldsDefinitionInterface {
+final class PaymentSettings implements ComponentInterface, SettingsSectionDefinitionInterface {
 	// region INHERITED METHODS
 
 	/**
@@ -726,8 +725,19 @@ final class PaymentSettings implements ComponentInterface, SectionFieldsDefiniti
 	 */
 	#[\Override]
 	public function register_hooks(): void {
-		add_action( 'woocommerce_settings_sections_registration', array( $this, 'register_section' ) );
+		new SettingsSection( Plugin::PREFIX, 'checkout', $this )->register_hooks();
 		add_filter( 'plugin_action_links_' . plugin_basename( DWS_TPL_FILE ), array( $this, 'add_settings_link' ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 */
+	#[\Override]
+	public function get_settings_section( string $tab_id, string $section_id ): array {
+		return array( 'label' => __( 'DWS Plugin Template', 'dws-plugin-template' ) );
 	}
 
 	/**
@@ -777,29 +787,6 @@ final class PaymentSettings implements ComponentInterface, SectionFieldsDefiniti
 	// endregion
 
 	// region HOOKS
-
-	/**
-	 * Registers the plugin's section on the Payments tab.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @param   SettingsSectionRegistry $registry WooCommerce's registry of settings sections.
-	 *
-	 * @return  void
-	 */
-	public function register_section( SettingsSectionRegistry $registry ): void {
-		$registry->register(
-			new SettingsSection(
-				Plugin::PREFIX,
-				array(
-					'tab'   => 'checkout',
-					'label' => __( 'DWS Plugin Template', 'dws-plugin-template' ),
-				),
-				$this
-			)
-		);
-	}
 
 	/**
 	 * Adds the link to the plugin's section to its row on the Plugins screen.
