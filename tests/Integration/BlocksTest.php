@@ -4,8 +4,8 @@ namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
 
 use DeepWebSolutions\PluginTemplate\Blocks;
 use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Asset\Assets;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

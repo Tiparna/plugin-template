@@ -3,8 +3,8 @@
 namespace DeepWebSolutions\PluginTemplate\Greeting;
 
 use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\CompositeComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ConditionalComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\CompositeComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ConditionalComponentInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

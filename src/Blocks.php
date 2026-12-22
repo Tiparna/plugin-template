@@ -2,8 +2,8 @@
 
 namespace DeepWebSolutions\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Asset\Assets;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

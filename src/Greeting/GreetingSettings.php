@@ -4,7 +4,7 @@ namespace DeepWebSolutions\PluginTemplate\Greeting;
 
 use DeepWebSolutions\PluginTemplate\Options;
 use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\Forms;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\Forms;
 
 \defined( 'ABSPATH' ) || exit;
 

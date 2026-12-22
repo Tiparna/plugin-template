@@ -3,7 +3,7 @@
 namespace DeepWebSolutions\PluginTemplate\Tests\Unit;
 
 use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\CompositeComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\CompositeComponentInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 

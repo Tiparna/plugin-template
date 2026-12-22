@@ -5,7 +5,7 @@ namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
 use DeepWebSolutions\PluginTemplate\Greeting\AccountDashboardGreeting;
 use DeepWebSolutions\PluginTemplate\Options;
 use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsTab;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 use DeepWebSolutions\PluginTemplate\Settings;
 use DeepWebSolutions\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 use PHPUnit\Framework\Attributes\After;

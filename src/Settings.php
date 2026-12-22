@@ -3,9 +3,9 @@
 namespace DeepWebSolutions\PluginTemplate;
 
 use DeepWebSolutions\PluginTemplate\Greeting\GreetingSettings;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsTab;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 
 \defined( 'ABSPATH' ) || exit;
 

@@ -5,7 +5,7 @@ namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
 use DeepWebSolutions\PluginTemplate\Migrations;
 use DeepWebSolutions\PluginTemplate\Options;
 use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use DeepWebSolutions\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversNothing;

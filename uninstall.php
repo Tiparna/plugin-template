@@ -10,16 +10,16 @@
 
 use DeepWebSolutions\PluginTemplate\Options;
 use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Uninstallation\MetaTypes;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Bootstrap\Requirements;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Uninstallation\Uninstaller;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Uninstallation\MetaTypes;
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 $dws_tpl_file = __DIR__ . '/dws-plugin-template.php';
 try {
-	$dws_tpl_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+	$dws_tpl_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
 	if ( ! is_readable( $dws_tpl_bootstrap ) ) {
 		throw new RuntimeException( 'its bootstrap package is missing.' );
 	}

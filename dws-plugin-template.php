@@ -4,7 +4,7 @@
  *
  * Plugin Name:          DWS Plugin Template
  * Plugin URI:           https://github.com/ahegyes/wordpress-plugin-template
- * Description:          WordPress plugins on the wp-framework packages start here, from one tested anatomy, so all are built alike and a fix found in one applies to all.
+ * Description:          WordPress plugins on the framework packages start here, from one tested anatomy, so all are built alike and a fix found in one applies to all.
  * Version:              1.0.0
  * Requires at least:    7.2
  * Tested up to:         7.2
@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
  */
 define( 'DWS_TPL_FILE', __FILE__ );
 
-$dws_tpl_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+$dws_tpl_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
 if ( ! is_readable( $dws_tpl_bootstrap ) || ! is_readable( __DIR__ . '/blocks/build/blocks-manifest.php' ) || ! is_readable( __DIR__ . '/assets/build/editor.asset.php' ) ) { // The floor gate lives in the bootstrap package, and a checkout that skipped the script build lacks its blocks and scripts, so nothing built may load.
 	add_action(
 		'all_admin_notices',
@@ -52,8 +52,8 @@ if ( ! is_readable( $dws_tpl_bootstrap ) || ! is_readable( __DIR__ . '/blocks/bu
 }
 
 require_once $dws_tpl_bootstrap;
-DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-if ( ! DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
+DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+if ( ! DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 

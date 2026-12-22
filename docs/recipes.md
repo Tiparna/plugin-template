@@ -209,9 +209,9 @@ final class SafeguardsTest extends TestCase {
 A one-time notice shows once, on the user's next admin screen, such as after a form post redirects. The plugin's `AdminNotices` is in `Plugin::COMPONENTS` and in the container, so a component takes it in its constructor:
 
 ```php
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\Notice;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\NoticeType;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\Notice;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\NoticeType;
 
 // ...
 
@@ -392,10 +392,10 @@ Add the page as a component, `src/SettingsPage.php`, and list it in `Plugin::COM
 
 namespace DeepWebSolutions\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPage;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPageDefinitionInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\Option\OptionsPage;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\Option\OptionsPageDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -503,10 +503,10 @@ A product data tab adds a panel to the product editor's Product data box, whose 
 
 namespace DeepWebSolutions\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTab;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -605,12 +605,12 @@ An object form adds fields to an edit screen, such as a post's meta box, a user'
 
 namespace DeepWebSolutions\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\EditScreen\Hosts\PostMetaBox;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectForm;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -702,9 +702,9 @@ A section on an existing WooCommerce tab, here the Payments tab (`checkout`), ho
 
 namespace DeepWebSolutions\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSection;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsSection;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -863,11 +863,11 @@ Add the job as a component, `src/Pruning.php`, and list it in `Plugin::COMPONENT
 
 namespace DeepWebSolutions\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Scheduling\Recurrence;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Scheduling\ScheduledHook;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Scheduling\SchedulerInterface;
 use DeepWebSolutions\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\Recurrence;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\ScheduledHook;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -1350,10 +1350,10 @@ The wordpress.org build runs Plugin Check's full set but for the checks `exclude
 
 A plugin that does not need WooCommerce drops the WooCommerce package, the WooCommerce demo and its tooling, and keeps its settings on a WordPress options page.
 
-1. In `composer.json`, delete the `vcs` repository entry whose `url` is `https://github.com/ahegyes/wp-framework-woocommerce`. Then remove the WooCommerce packages, which leaves every other locked version as it is:
+1. In `composer.json`, delete the `vcs` repository entry whose `url` is `https://github.com/tiparna/framework-woocommerce`. Then remove the WooCommerce packages, which leaves every other locked version as it is:
 
 ```sh
-composer remove --dev --ignore-platform-req=php+ --no-interaction ahegyes/wp-framework-woocommerce php-stubs/woocommerce-stubs wp-plugin/woocommerce
+composer remove --dev --ignore-platform-req=php+ --no-interaction tiparna/framework-woocommerce php-stubs/woocommerce-stubs wp-plugin/woocommerce
 ```
 
 2. In `phpstan.dist.neon`, delete the WooCommerce stubs from `scanFiles`:
@@ -1388,9 +1388,9 @@ register_deactivation_hook(
 5. In `src/Plugin.php`, log through core's `ErrorLogLogger`, which drops records below warning unless `WP_DEBUG` is on and takes the same threshold, so `DWS_TPL_DEBUG` still logs every level. Compose without the WooCommerce check, and leave the greeting out of `COMPONENTS`:
 
 ```php
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 // ...
 
 	public const array COMPONENTS = array(

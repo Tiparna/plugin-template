@@ -2,18 +2,18 @@
 
 namespace DeepWebSolutions\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Asset\Assets;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginBoot;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginKernel;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Scheduling\SchedulerInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\WooCommerceRequirement;
 use DeepWebSolutions\PluginTemplate\Scoped\DI\ContainerBuilder;
 use DeepWebSolutions\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginBoot;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginKernel;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\Scheduler;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Logging\WooCommerceLogger;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
 \defined( 'ABSPATH' ) || exit;
 

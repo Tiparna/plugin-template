@@ -5,7 +5,7 @@ namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
 use DeepWebSolutions\PluginTemplate\Greeting\GreetingFeature;
 use DeepWebSolutions\PluginTemplate\Migrations;
 use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use DeepWebSolutions\PluginTemplate\Tests\Support\RunsRequestsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;

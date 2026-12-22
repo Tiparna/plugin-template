@@ -4,7 +4,7 @@ namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
 
 use DeepWebSolutions\PluginTemplate\Options;
 use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
+use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Uninstallation\Uninstaller;
 use DeepWebSolutions\PluginTemplate\Tests\Support\RunsRequestsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -22,7 +22,7 @@ final class PartialDeployTest extends TestCase {
 
 	public static function missing_build_files(): array {
 		return array(
-			'bootstrap-package' => array( 'vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php' ),
+			'bootstrap-package' => array( 'vendor-prefixed/tiparna/framework-bootstrap/load.php' ),
 			'blocks-manifest'   => array( 'blocks/build/blocks-manifest.php' ),
 			'assets-build'      => array( 'assets/build/editor.asset.php' ),
 		);
