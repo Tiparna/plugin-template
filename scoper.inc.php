@@ -5,7 +5,7 @@
  * @since   1.0.0
  * @version 1.0.0
  *
- * @package DeepWebSolutions\PluginTemplate
+ * @package Tiparna\PluginTemplate
  */
 
 return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'tiparna/framework-*', 'php-di/php-di' );

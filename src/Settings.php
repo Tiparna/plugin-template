@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate;
+namespace Tiparna\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Greeting\GreetingSettings;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
+use Tiparna\PluginTemplate\Greeting\GreetingSettings;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -42,13 +42,13 @@ final class Settings implements ComponentInterface, SectionFieldsDefinitionInter
 			array(
 				'type'  => 'title',
 				'id'    => Plugin::PREFIX . '_data_options',
-				'title' => __( 'Data', 'dws-plugin-template' ),
+				'title' => __( 'Data', 'tiparna-plugin-template' ),
 			),
 			array(
 				'type'    => 'checkbox',
 				'id'      => Options::DELETE_DATA,
-				'title'   => __( 'Remove all data on uninstallation', 'dws-plugin-template' ),
-				'desc'    => __( 'Delete the plugin\'s data when it is uninstalled, so it must be configured again if it is installed later', 'dws-plugin-template' ),
+				'title'   => __( 'Remove all data on uninstallation', 'tiparna-plugin-template' ),
+				'desc'    => __( 'Delete the plugin\'s data when it is uninstalled, so it must be configured again if it is installed later', 'tiparna-plugin-template' ),
 				'default' => Options::DEFAULTS[ Options::DELETE_DATA ],
 			),
 			array(
@@ -76,8 +76,8 @@ final class Settings implements ComponentInterface, SectionFieldsDefinitionInter
 		$pages[] = new SettingsTab(
 			Plugin::PREFIX,
 			array(
-				'label'    => __( 'DWS Plugin Template', 'dws-plugin-template' ),
-				'sections' => array( '' => __( 'General', 'dws-plugin-template' ) ),
+				'label'    => __( 'Tiparna Plugin Template', 'tiparna-plugin-template' ),
+				'sections' => array( '' => __( 'General', 'tiparna-plugin-template' ) ),
 			),
 			$this
 		);

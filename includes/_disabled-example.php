@@ -5,7 +5,7 @@
  * @since   1.0.0
  * @version 1.0.0
  *
- * @package DeepWebSolutions\PluginTemplate
+ * @package Tiparna\PluginTemplate
  */
 
 defined( 'ABSPATH' ) || exit;

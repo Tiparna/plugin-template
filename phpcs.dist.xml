@@ -11,9 +11,9 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="dws_tpl"/>
-				<element value="dws_plugin_template"/>
-				<element value="DeepWebSolutions\PluginTemplate"/>
+				<element value="tiparna_tpl"/>
+				<element value="tiparna_plugin_template"/>
+				<element value="Tiparna\PluginTemplate"/>
 			</property>
 		</properties>
 	</rule>
@@ -22,7 +22,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="dws-plugin-template"/>
+				<element value="tiparna-plugin-template"/>
 			</property>
 		</properties>
 	</rule>

@@ -1,4 +1,4 @@
-# DWS Plugin Template
+# Tiparna Plugin Template
 
 TODO: one sentence saying why this plugin exists, its philosophy rather than a list of what it holds. The same sentence is `composer.json`'s and `package.json`'s `description`, the entry file's `Description` header and the repository's GitHub description.
 
@@ -8,16 +8,16 @@ The entry file's headers state the floors: `Requires PHP`, `Requires at least` f
 
 ## Installation
 
-Download `dws-plugin-template.zip` from the repository's latest release, then upload it under Plugins → Add New Plugin → Upload Plugin. Later releases arrive through WordPress's own update check, from the repository the entry file's `Update URI` names, while that repository is public, since the check calls GitHub's API without authentication.
+Download `tiparna-plugin-template.zip` from the repository's latest release, then upload it under Plugins → Add New Plugin → Upload Plugin. Later releases arrive through WordPress's own update check, from the repository the entry file's `Update URI` names, while that repository is public, since the check calls GitHub's API without authentication.
 
 ## Extending
 
-Other plugins integrate through the plugin's functions, its hooks and WordPress's and WooCommerce's APIs on the names below, never through its classes. They call its functions no earlier than `plugins_loaded`, or than the hook a function's docblock names, and behind `function_exists()`, since the plugin may load later or stay active below its floors without defining them, and register their extensions on `dws_plugin_template/boot/succeeded`, hooked before `plugins_loaded` reaches priority 15, where the plugin boots.
+Other plugins integrate through the plugin's functions, its hooks and WordPress's and WooCommerce's APIs on the names below, never through its classes. They call its functions no earlier than `plugins_loaded`, or than the hook a function's docblock names, and behind `function_exists()`, since the plugin may load later or stay active below its floors without defining them, and register their extensions on `tiparna_plugin_template/boot/succeeded`, hooked before `plugins_loaded` reaches priority 15, where the plugin boots.
 
-- `dws_tpl_should_show_greeting( $user_id )`, asked from `wp_loaded` on, answers whether a customer sees the account dashboard greeting. It answers no until the plugin has booted, and the `dws_plugin_template/greeting/should_show` filter changes its answer, receiving it and the customer's `WP_User`.
-- `dws_tpl_get_plugin_slug()`, `dws_tpl_get_plugin_name()` and `dws_tpl_get_plugin_version()` read the plugin's header.
-- `dws_plugin_template/boot/succeeded`, `dws_plugin_template/boot/blocked` and `dws_plugin_template/boot/failed` fire once the plugin's boot has an outcome.
-- The settings are the options `dws_tpl_greeting_enabled`, `dws_tpl_greeting`, `dws_tpl_greeting_orders` and `dws_tpl_delete_data`, which `get_option()` reads.
+- `tiparna_tpl_should_show_greeting( $user_id )`, asked from `wp_loaded` on, answers whether a customer sees the account dashboard greeting. It answers no until the plugin has booted, and the `tiparna_plugin_template/greeting/should_show` filter changes its answer, receiving it and the customer's `WP_User`.
+- `tiparna_tpl_get_plugin_slug()`, `tiparna_tpl_get_plugin_name()` and `tiparna_tpl_get_plugin_version()` read the plugin's header.
+- `tiparna_plugin_template/boot/succeeded`, `tiparna_plugin_template/boot/blocked` and `tiparna_plugin_template/boot/failed` fire once the plugin's boot has an outcome.
+- The settings are the options `tiparna_tpl_greeting_enabled`, `tiparna_tpl_greeting`, `tiparna_tpl_greeting_orders` and `tiparna_tpl_delete_data`, which `get_option()` reads.
 
 ## Development
 

@@ -1,4 +1,4 @@
-# DWS Plugin Template
+# Tiparna Plugin Template
 
 WordPress plugins on the framework packages start here, from one tested anatomy, so all are built alike and a fix found in one applies to all.
 
@@ -13,8 +13,8 @@ Create the plugin's repository from this template with GitHub's **Use this templ
 | `plugin-name` | `Acme Orders for WooCommerce` | the display name in the plugin header, the strings and the docs |
 | `description` | `Acme Orders keeps every order a store takes in one place.` | the entry's `Description` header, `composer.json`'s and `package.json`'s `description` and the README's opening sentence; set the repository's GitHub description to the same sentence |
 | `plugin-slug` | `acme-orders-for-woocommerce` | the text domain, the root of the hook names in snake case, and the names of the entry file and the release zip |
-| `php-namespace` | `AcmeOrders` | the namespace segment after `DeepWebSolutions\` |
-| `prefix` | `dws_aowc` | the prefix of the global functions and constants, and of the names the plugin stores its data under |
+| `php-namespace` | `AcmeOrders` | the namespace segment after `Tiparna\` |
+| `prefix` | `tiparna_aowc` | the prefix of the global functions and constants, and of the names the plugin stores its data under |
 | `wp-env-port` | `8840` | the development site's port; the tests, multisite, Redis and SQLite sites and the Redis server take the next five |
 
 The workflow:
@@ -27,10 +27,11 @@ Then turn on private vulnerability reporting and Dependabot alerts in the new re
 
 ## Naming
 
+- The template builds the Tiparna line's plugins. A plugin outside the line replaces the `Tiparna\` namespace root, the `tiparna_` prefix family and the author lines of the entry file and `composer.json` by hand after the fill-in.
 - A WooCommerce plugin's display name reads `X for WooCommerce`, as WooCommerce's trademark guidelines ask, and its slug ends in `-for-woocommerce`.
-- The prefix is `dws_` and one segment of up to 28 lowercase letters and digits, such as `dws_lpmwc`, so no plugin's `{prefix}_` starts with another's and the framework's identity, which takes at most 32 characters, accepts it; the framework's admin notices refuse `dws_network` and `dws_hidden`; a WooCommerce plugin's segment ends in `wc`.
-- The namespace is flat: `DeepWebSolutions\<Name>\`, with no segment in between.
-- The repository is `wc-<name>` for a WooCommerce plugin and `wp-<name>` otherwise, as the plugin mirrors are named, and the fill-in names the Composer package `<owner>/<repository>` and the npm package `@<owner>/<repository>` after it.
+- The prefix is `tiparna_` and one segment of up to 24 lowercase letters and digits, such as `tiparna_lpmwc`, so no plugin's `{prefix}_` starts with another's and the framework's identity, which takes at most 32 characters, accepts it; the framework's admin notices refuse `tiparna_network` and `tiparna_hidden`; a WooCommerce plugin's segment ends in `wc`.
+- The namespace is flat: `Tiparna\<Name>\`, with no segment in between; the fill-in refuses `Framework` and `Config`, which name the framework and its shared tooling.
+- The repository takes the plugin's slug, as the plugin mirrors do, and the fill-in names the Composer package `<owner>/<repository>` and the npm package `@<owner>/<repository>` after it.
 - Each plugin takes its own six consecutive ports, for its development, tests, multisite, Redis and SQLite sites and its Redis server, apart from 8888 and 8889, which wp-env uses by default, and the template's own 8811 to 8816.
 
 ## Working on the template

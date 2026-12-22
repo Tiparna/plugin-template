@@ -5,11 +5,11 @@ import { dispatch } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 
 dispatch( commandsStore ).registerCommand( {
-	name: 'dws-plugin-template/insert-example-notice',
-	label: __( 'Insert an example notice', 'dws-plugin-template' ),
+	name: 'tiparna-plugin-template/insert-example-notice',
+	label: __( 'Insert an example notice', 'tiparna-plugin-template' ),
 	callback: ( { close } ) => {
 		dispatch( blockEditorStore ).insertBlocks( [
-			createBlock( 'dws-plugin-template/example-notice' ),
+			createBlock( 'tiparna-plugin-template/example-notice' ),
 		] );
 		close();
 	},

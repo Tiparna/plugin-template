@@ -1,7 +1,7 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "dws-plugin-template/example-notice",
+	"name": "tiparna-plugin-template/example-notice",
 	"version": "1.0.0",
 	"title": "Example Notice",
 	"category": "widgets",
@@ -18,7 +18,7 @@
 			"label": "Outlined"
 		}
 	],
-	"textdomain": "dws-plugin-template",
+	"textdomain": "tiparna-plugin-template",
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",
 	"style": "file:./style-index.css",

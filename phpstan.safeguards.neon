@@ -7,7 +7,7 @@ includes:
 
 parameters:
 	paths:
-		- dws-plugin-template.php
+		- tiparna-plugin-template.php
 	phpVersion: 70400
 	WPCompat:
 		requiresAtLeast: '5.2'

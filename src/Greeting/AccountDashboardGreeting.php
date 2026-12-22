@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Greeting;
+namespace Tiparna\PluginTemplate\Greeting;
 
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -61,7 +61,7 @@ final class AccountDashboardGreeting implements ComponentInterface {
 	 * @return  string
 	 */
 	public static function get_default_message(): string {
-		return __( 'Welcome back, and thank you for shopping with us again.', 'dws-plugin-template' );
+		return __( 'Welcome back, and thank you for shopping with us again.', 'tiparna-plugin-template' );
 	}
 
 	/**
@@ -77,7 +77,7 @@ final class AccountDashboardGreeting implements ComponentInterface {
 	 * @return  bool
 	 */
 	public static function should_show( int $user_id ): bool {
-		if ( 0 === did_action( 'dws_plugin_template/boot/succeeded' ) || ! GreetingFeature::should_load() ) {
+		if ( 0 === did_action( 'tiparna_plugin_template/boot/succeeded' ) || ! GreetingFeature::should_load() ) {
 			return false;
 		}
 
@@ -105,7 +105,7 @@ final class AccountDashboardGreeting implements ComponentInterface {
 		 * @param   bool     $shown    Whether the customer's paid orders reach the set number.
 		 * @param   \WP_User $customer The customer.
 		 */
-		return true === apply_filters( 'dws_plugin_template/greeting/should_show', \is_array( $paid ) && \count( $paid ) >= $threshold, $customer );
+		return true === apply_filters( 'tiparna_plugin_template/greeting/should_show', \is_array( $paid ) && \count( $paid ) >= $threshold, $customer );
 	}
 
 	// endregion

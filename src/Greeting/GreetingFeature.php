@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Greeting;
+namespace Tiparna\PluginTemplate\Greeting;
 
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\CompositeComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ConditionalComponentInterface;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\CompositeComponentInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ConditionalComponentInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

@@ -25,14 +25,14 @@ These are the changes most plugins built from this template make, each as the fi
 
 ## A safeguard
 
-A safeguard is a restriction that holds even when the rest of the plugin fails to load, such as a capability that stays locked unless the plugin unlocks it. It lives in `Safeguards.php` at the plugin's root, which the entry file requires by path before the floor gate and the autoloader, so it calls only WordPress, what its class defines, and WooCommerce where the plugin requires it. Each safeguard is a static closure, which no code can remove by name, so the plugin relaxes it only through the safeguard's own filter, with an explicit `false`, and only after `dws_plugin_template/boot/succeeded`, which fires once the plugin has booted, so a half-loaded build never relaxes it.
+A safeguard is a restriction that holds even when the rest of the plugin fails to load, such as a capability that stays locked unless the plugin unlocks it. It lives in `Safeguards.php` at the plugin's root, which the entry file requires by path before the floor gate and the autoloader, so it calls only WordPress, what its class defines, and WooCommerce where the plugin requires it. Each safeguard is a static closure, which no code can remove by name, so the plugin relaxes it only through the safeguard's own filter, with an explicit `false`, and only after `tiparna_plugin_template/boot/succeeded`, which fires once the plugin has booted, so a half-loaded build never relaxes it.
 
 Add `Safeguards.php` at the plugin's root, holding the class below, its helper and the safeguard. It follows AGENTS.md's convention 7, which says what it may call, how a safeguard that calls WooCommerce is hooked and which floors PHPStan and review check:
 
 ```php
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate;
+namespace Tiparna\PluginTemplate;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -71,7 +71,7 @@ final class Safeguards {
 		add_filter(
 			'map_meta_cap',
 			static function ( array $caps, string $cap ): array {
-				if ( 'dws_tpl_export_data' !== $cap ) {
+				if ( 'tiparna_tpl_export_data' !== $cap ) {
 					return $caps;
 				}
 
@@ -85,7 +85,7 @@ final class Safeguards {
 				 *
 				 * @param   bool $restricted Whether the data export stays locked.
 				 */
-				return self::is_relaxed( apply_filters( 'dws_plugin_template/data_export/should_restrict', true ) ) ? array( 'manage_options' ) : array( 'do_not_allow' );
+				return self::is_relaxed( apply_filters( 'tiparna_plugin_template/data_export/should_restrict', true ) ) ? array( 'manage_options' ) : array( 'do_not_allow' );
 			},
 			10,
 			2
@@ -107,7 +107,7 @@ final class Safeguards {
 	 * @return  bool
 	 */
 	protected static function is_relaxed( $filtered ): bool {
-		return 0 < did_action( 'dws_plugin_template/boot/succeeded' ) && false === $filtered;
+		return 0 < did_action( 'tiparna_plugin_template/boot/succeeded' ) && false === $filtered;
 	}
 
 	// endregion
@@ -118,7 +118,7 @@ In the entry file, require it and register its safeguards before the build check
 
 ```php
 require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so the restrictions hold on any runtime that parses the plugin.
-DeepWebSolutions\PluginTemplate\Safeguards::register();
+Tiparna\PluginTemplate\Safeguards::register();
 ```
 
 Add `Safeguards.php` to `paths` in `phpstan.safeguards.neon`, with WooCommerce's stubs under `scanFiles` once a safeguard calls WooCommerce, to `scanFiles` in `phpstan.dist.neon`, which leaves its analysis to that profile, and to the PHP 7.4 syntax check's `paths` in `.github/workflows/quality.yml`.
@@ -140,20 +140,20 @@ if ( 0 < did_action( 'woocommerce_loaded' ) ) {
 A component relaxes the lock only around the operation that needs it, and removes the relaxation even when the operation throws:
 
 ```php
-add_filter( 'dws_plugin_template/data_export/should_restrict', '__return_false' );
+add_filter( 'tiparna_plugin_template/data_export/should_restrict', '__return_false' );
 try {
-	$this->export(); // Checks current_user_can( 'dws_tpl_export_data' ).
+	$this->export(); // Checks current_user_can( 'tiparna_tpl_export_data' ).
 } finally {
-	remove_filter( 'dws_plugin_template/data_export/should_restrict', '__return_false' );
+	remove_filter( 'tiparna_plugin_template/data_export/should_restrict', '__return_false' );
 }
 ```
 
-Add the safeguard's failure test as `tests/Integration/SafeguardsTest.php`. The plugin has booted when the Integration suite runs, so the last row takes `dws_plugin_template/boot/succeeded` back for its duration:
+Add the safeguard's failure test as `tests/Integration/SafeguardsTest.php`. The plugin has booted when the Integration suite runs, so the last row takes `tiparna_plugin_template/boot/succeeded` back for its duration:
 
 ```php
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
+namespace Tiparna\PluginTemplate\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -161,7 +161,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversNothing]
 final class SafeguardsTest extends TestCase {
-	protected const string FILTER = 'dws_plugin_template/data_export/should_restrict';
+	protected const string FILTER = 'tiparna_plugin_template/data_export/should_restrict';
 
 	public static function relaxations(): array {
 		return array(
@@ -181,7 +181,7 @@ final class SafeguardsTest extends TestCase {
 		}
 
 		try {
-			self::assertSame( $relaxed ? array( 'manage_options' ) : array( 'do_not_allow' ), map_meta_cap( 'dws_tpl_export_data', 0 ) );
+			self::assertSame( $relaxed ? array( 'manage_options' ) : array( 'do_not_allow' ), map_meta_cap( 'tiparna_tpl_export_data', 0 ) );
 		} finally {
 			remove_filter( self::FILTER, $relaxation );
 		}
@@ -189,16 +189,16 @@ final class SafeguardsTest extends TestCase {
 
 	public function test_an_explicit_false_does_not_relax_the_export_lock_before_the_plugin_booted(): void {
 		global $wp_actions;
-		self::assertGreaterThan( 0, did_action( 'dws_plugin_template/boot/succeeded' ) );
-		$fired = $wp_actions['dws_plugin_template/boot/succeeded'];
-		unset( $wp_actions['dws_plugin_template/boot/succeeded'] );
+		self::assertGreaterThan( 0, did_action( 'tiparna_plugin_template/boot/succeeded' ) );
+		$fired = $wp_actions['tiparna_plugin_template/boot/succeeded'];
+		unset( $wp_actions['tiparna_plugin_template/boot/succeeded'] );
 		add_filter( self::FILTER, '__return_false' );
 
 		try {
-			self::assertSame( array( 'do_not_allow' ), map_meta_cap( 'dws_tpl_export_data', 0 ) );
+			self::assertSame( array( 'do_not_allow' ), map_meta_cap( 'tiparna_tpl_export_data', 0 ) );
 		} finally {
 			remove_filter( self::FILTER, '__return_false' );
-			$wp_actions['dws_plugin_template/boot/succeeded'] = $fired;
+			$wp_actions['tiparna_plugin_template/boot/succeeded'] = $fired;
 		}
 	}
 }
@@ -209,9 +209,9 @@ final class SafeguardsTest extends TestCase {
 A one-time notice shows once, on the user's next admin screen, such as after a form post redirects. The plugin's `AdminNotices` is in `Plugin::COMPONENTS` and in the container, so a component takes it in its constructor:
 
 ```php
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\Notice;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\NoticeType;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\Notice;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\NoticeType;
 
 // ...
 
@@ -244,7 +244,7 @@ use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\No
 			new Notice(
 				'export-' . wp_generate_uuid4(),
 				/* translators: %d: The number of rows. */
-				esc_html( \sprintf( _n( 'The export wrote %d row.', 'The export wrote %d rows.', $rows, 'dws-plugin-template' ), $rows ) ),
+				esc_html( \sprintf( _n( 'The export wrote %d row.', 'The export wrote %d rows.', $rows, 'tiparna-plugin-template' ), $rows ) ),
 				NoticeType::Success
 			)
 		);
@@ -268,7 +268,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 	 *
 	 * @var     string
 	 */
-	public const string GREETING_DAYS = 'dws_tpl_greeting_days';
+	public const string GREETING_DAYS = 'tiparna_tpl_greeting_days';
 
 	// ...
 
@@ -284,8 +284,8 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 			array(
 				'type'              => 'number',
 				'id'                => Options::GREETING_DAYS,
-				'title'             => __( 'Days since the last order', 'dws-plugin-template' ),
-				'desc'              => __( 'Customers see the greeting for this many days after their last paid order.', 'dws-plugin-template' ),
+				'title'             => __( 'Days since the last order', 'tiparna-plugin-template' ),
+				'desc'              => __( 'Customers see the greeting for this many days after their last paid order.', 'tiparna-plugin-template' ),
 				'default'           => Options::DEFAULTS[ Options::GREETING_DAYS ],
 				'placeholder'       => Options::DEFAULTS[ Options::GREETING_DAYS ],
 				'custom_attributes' => array(
@@ -343,16 +343,16 @@ A stored option's name is part of the plugin's contract, since other plugins rea
 	 * @return  void
 	 */
 	protected static function rename_record_limit(): void {
-		$stored = get_option( 'dws_tpl_max_records' );
+		$stored = get_option( 'tiparna_tpl_max_records' );
 		if ( false === $stored ) {
 			return;
 		}
 
-		if ( get_option( 'dws_tpl_record_limit' ) !== $stored && ! update_option( 'dws_tpl_record_limit', $stored, true ) ) {
-			throw new \RuntimeException( 'The option dws_tpl_record_limit could not be stored.' );
+		if ( get_option( 'tiparna_tpl_record_limit' ) !== $stored && ! update_option( 'tiparna_tpl_record_limit', $stored, true ) ) {
+			throw new \RuntimeException( 'The option tiparna_tpl_record_limit could not be stored.' );
 		}
-		if ( ! delete_option( 'dws_tpl_max_records' ) ) {
-			throw new \RuntimeException( 'The option dws_tpl_max_records could not be deleted.' );
+		if ( ! delete_option( 'tiparna_tpl_max_records' ) ) {
+			throw new \RuntimeException( 'The option tiparna_tpl_max_records could not be deleted.' );
 		}
 	}
 ```
@@ -375,7 +375,7 @@ Add the setting to `src/Options.php` as [A setting](#a-setting) does. The non-Wo
 	 *
 	 * @var     string
 	 */
-	public const string LIMIT = 'dws_tpl_limit';
+	public const string LIMIT = 'tiparna_tpl_limit';
 
 	// ...
 
@@ -390,12 +390,12 @@ Add the page as a component, `src/SettingsPage.php`, and list it in `Plugin::COM
 ```php
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate;
+namespace Tiparna\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\Option\OptionsPage;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\Option\OptionsPageDefinitionInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Settings\Option\OptionsPage;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Settings\Option\OptionsPageDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -446,12 +446,12 @@ final class SettingsPage implements ComponentInterface, OptionsPageDefinitionInt
 		return array(
 			'parent_slug' => 'options-general.php',
 			'capability'  => 'manage_options',
-			'page_title'  => __( 'DWS Plugin Template', 'dws-plugin-template' ),
-			'menu_title'  => __( 'DWS Plugin Template', 'dws-plugin-template' ),
+			'page_title'  => __( 'Tiparna Plugin Template', 'tiparna-plugin-template' ),
+			'menu_title'  => __( 'Tiparna Plugin Template', 'tiparna-plugin-template' ),
 			'tabs'        => array(
 				array(
 					'slug'  => 'general',
-					'title' => __( 'General', 'dws-plugin-template' ),
+					'title' => __( 'General', 'tiparna-plugin-template' ),
 				),
 			),
 		);
@@ -470,7 +470,7 @@ final class SettingsPage implements ComponentInterface, OptionsPageDefinitionInt
 				array(
 					'type'              => 'number',
 					'id'                => Options::LIMIT,
-					'title'             => __( 'Limit', 'dws-plugin-template' ),
+					'title'             => __( 'Limit', 'tiparna-plugin-template' ),
 					'default'           => Options::DEFAULTS[ Options::LIMIT ],
 					'placeholder'       => Options::DEFAULTS[ Options::LIMIT ],
 					'custom_attributes' => array(
@@ -487,10 +487,10 @@ final class SettingsPage implements ComponentInterface, OptionsPageDefinitionInt
 }
 ```
 
-- Each tab saves as the settings group named by the page's id and the tab's slug, here `dws_tpl_general`.
-- A field's id is the option it stores, which starts with `dws_tpl_`, since the page's capability writes it; the page leaves out any other field and reports it through `_doing_it_wrong()`.
+- Each tab saves as the settings group named by the page's id and the tab's slug, here `tiparna_tpl_general`.
+- A field's id is the option it stores, which starts with `tiparna_tpl_`, since the page's capability writes it; the page leaves out any other field and reports it through `_doing_it_wrong()`.
 - The framework holds the limit to its `min` and `step` and stores it as plain digits. A rejected value keeps the stored one, and its message shows among the page's notices.
-- Another plugin adds tabs through `dws_plugin_template/options_page/tabs`, and fields through `dws_plugin_template/options_page/fields`, which passes each tab's slug; a tab another plugin adds gets none of the definition's fields, since `get_tab_fields()` returns none for a slug it does not name.
+- Another plugin adds tabs through `tiparna_plugin_template/options_page/tabs`, and fields through `tiparna_plugin_template/options_page/fields`, which passes each tab's slug; a tab another plugin adds gets none of the definition's fields, since `get_tab_fields()` returns none for a slug it does not name.
 
 Read the limit with `Options::get_int( Options::LIMIT )`, which returns the default until a valid limit is stored.
 
@@ -501,12 +501,12 @@ A product data tab adds a panel to the product editor's Product data box, whose 
 ```php
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate;
+namespace Tiparna\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -527,7 +527,7 @@ final class ProductData implements ComponentInterface, ProductDataTabDefinitionI
 	 *
 	 * @var     string
 	 */
-	public const string BOX = '_dws_tpl_box';
+	public const string BOX = '_tiparna_tpl_box';
 
 	// endregion
 
@@ -569,14 +569,14 @@ final class ProductData implements ComponentInterface, ProductDataTabDefinitionI
 	#[\Override]
 	public function get_product_data_tab( string $tab_id, \WC_Product $product ): array {
 		return array(
-			'label'  => __( 'Packing', 'dws-plugin-template' ),
+			'label'  => __( 'Packing', 'tiparna-plugin-template' ),
 			'groups' => array(
 				array(
 					'fields' => array(
 						array(
 							'type'  => 'text',
 							'id'    => self::BOX,
-							'label' => __( 'Box', 'dws-plugin-template' ),
+							'label' => __( 'Box', 'tiparna-plugin-template' ),
 						),
 					),
 				),
@@ -603,14 +603,14 @@ An object form adds fields to an edit screen, such as a post's meta box, a user'
 ```php
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate;
+namespace Tiparna\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectForm;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectForm;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -631,7 +631,7 @@ final class PostNote implements ComponentInterface, ObjectFormDefinitionInterfac
 	 *
 	 * @var     string
 	 */
-	protected const string NOTE = '_dws_tpl_note';
+	protected const string NOTE = '_tiparna_tpl_note';
 
 	// endregion
 
@@ -675,13 +675,13 @@ final class PostNote implements ComponentInterface, ObjectFormDefinitionInterfac
 	#[\Override]
 	public function get_object_form( string $form_id, int $object_id ): array {
 		return array(
-			'title'      => __( 'Editorial note', 'dws-plugin-template' ),
+			'title'      => __( 'Editorial note', 'tiparna-plugin-template' ),
 			'capability' => 'edit_posts',
 			'fields'     => array(
 				array(
 					'type'  => 'textarea',
 					'id'    => self::NOTE,
-					'title' => __( 'Note', 'dws-plugin-template' ),
+					'title' => __( 'Note', 'tiparna-plugin-template' ),
 				),
 			),
 		);
@@ -700,11 +700,11 @@ A section on an existing WooCommerce tab, here the Payments tab (`checkout`), ho
 ```php
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate;
+namespace Tiparna\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsSection;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsSection;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -726,7 +726,7 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 	#[\Override]
 	public function register_hooks(): void {
 		new SettingsSection( Plugin::PREFIX, 'checkout', $this )->register_hooks();
-		add_filter( 'plugin_action_links_' . plugin_basename( DWS_TPL_FILE ), array( $this, 'add_settings_link' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( TIPARNA_TPL_FILE ), array( $this, 'add_settings_link' ) );
 	}
 
 	/**
@@ -737,7 +737,7 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 	 */
 	#[\Override]
 	public function get_settings_section( string $tab_id, string $section_id ): array {
-		return array( 'label' => __( 'DWS Plugin Template', 'dws-plugin-template' ) );
+		return array( 'label' => __( 'Tiparna Plugin Template', 'tiparna-plugin-template' ) );
 	}
 
 	/**
@@ -759,20 +759,20 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 			array(
 				'type'  => 'title',
 				'id'    => Plugin::PREFIX . '_payment_options',
-				'title' => __( 'DWS Plugin Template', 'dws-plugin-template' ),
+				'title' => __( 'Tiparna Plugin Template', 'tiparna-plugin-template' ),
 			),
 			array(
 				'type'    => 'checkbox',
 				'id'      => Options::PAYMENT_NOTES,
-				'title'   => __( 'Payment notes', 'dws-plugin-template' ),
-				'desc'    => __( 'Add a note to each order when its payment completes', 'dws-plugin-template' ),
+				'title'   => __( 'Payment notes', 'tiparna-plugin-template' ),
+				'desc'    => __( 'Add a note to each order when its payment completes', 'tiparna-plugin-template' ),
 				'default' => Options::DEFAULTS[ Options::PAYMENT_NOTES ],
 			),
 			array(
 				'type'    => 'multiselect',
 				'id'      => Options::PAYMENT_METHODS,
-				'title'   => __( 'Payment methods', 'dws-plugin-template' ),
-				'desc'    => __( 'Add the note only to orders paid with these methods', 'dws-plugin-template' ),
+				'title'   => __( 'Payment methods', 'tiparna-plugin-template' ),
+				'desc'    => __( 'Add the note only to orders paid with these methods', 'tiparna-plugin-template' ),
 				'class'   => 'wc-enhanced-select',
 				'options' => $methods,
 				'default' => Options::DEFAULTS[ Options::PAYMENT_METHODS ],
@@ -799,7 +799,7 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 	 * @return  string[]
 	 */
 	public function add_settings_link( array $links ): array {
-		\array_unshift( $links, \sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . Plugin::PREFIX ) ), esc_html__( 'Settings', 'dws-plugin-template' ) ) );
+		\array_unshift( $links, \sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . Plugin::PREFIX ) ), esc_html__( 'Settings', 'tiparna-plugin-template' ) ) );
 		return $links;
 	}
 
@@ -818,7 +818,7 @@ WooCommerce stores each field in its own option under its id, flat rather than i
 	 *
 	 * @var     string
 	 */
-	public const string PAYMENT_NOTES = 'dws_tpl_payment_notes';
+	public const string PAYMENT_NOTES = 'tiparna_tpl_payment_notes';
 
 	/**
 	 * The option that holds the payment methods whose orders get the payment note.
@@ -828,7 +828,7 @@ WooCommerce stores each field in its own option under its id, flat rather than i
 	 *
 	 * @var     string
 	 */
-	public const string PAYMENT_METHODS = 'dws_tpl_payment_methods';
+	public const string PAYMENT_METHODS = 'tiparna_tpl_payment_methods';
 
 	// ...
 
@@ -861,13 +861,13 @@ Add the job as a component, `src/Pruning.php`, and list it in `Plugin::COMPONENT
 ```php
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate;
+namespace Tiparna\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\Recurrence;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\ScheduledHook;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
+use Tiparna\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\Recurrence;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\ScheduledHook;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -888,7 +888,7 @@ final class Pruning implements ComponentInterface {
 	 *
 	 * @var     string
 	 */
-	public const string HOOK = 'dws_plugin_template/records/prune';
+	public const string HOOK = 'tiparna_plugin_template/records/prune';
 
 	/**
 	 * The transient that marks the daily prune as ensured within the last hour.
@@ -898,7 +898,7 @@ final class Pruning implements ComponentInterface {
 	 *
 	 * @var     string
 	 */
-	public const string ENSURED = 'dws_tpl_prune_ensured';
+	public const string ENSURED = 'tiparna_tpl_prune_ensured';
 
 	// endregion
 
@@ -1007,7 +1007,7 @@ In `functions.php`, beside the deactivation hook, as a static closure like the p
 
 ```php
 register_activation_hook(
-	DWS_TPL_FILE,
+	TIPARNA_TPL_FILE,
 	static function (): void {
 		delete_option( 'rewrite_rules' );
 	}
@@ -1031,7 +1031,7 @@ Add the module beside it, as `blocks/src/example-notice/view.ts`:
 ```ts
 import { store } from '@wordpress/interactivity';
 
-store( 'dws-plugin-template/example-notice', {} );
+store( 'tiparna-plugin-template/example-notice', {} );
 ```
 
 Declare the module's import, which today arrives only through `@wordpress/block-editor`:
@@ -1059,12 +1059,12 @@ Other plugins integrate only through the plugin's global functions, its models i
 
 The surface keeps one model per noun, a new capability of a concept being a method on its model; puts an open set of interchangeable behaviours behind one interface, as [An extensible concept](#an-extensible-concept) shows; gives a setting no reader, exposing the decision it feeds instead; fires an action for each change to the plugin's data, as [An action after a change](#an-action-after-a-change) shows; and admits nothing lock-bound or php-scoper-typed.
 
-A decision is the usual first entry. `includes/greeting.php` declares `dws_tpl_should_show_greeting()`, a one-line delegate to `AccountDashboardGreeting::should_show()`, which the greeting's render also calls:
+A decision is the usual first entry. `includes/greeting.php` declares `tiparna_tpl_should_show_greeting()`, a one-line delegate to `AccountDashboardGreeting::should_show()`, which the greeting's render also calls:
 
 - Make the decision once, in a public static on the `src/` class that makes it, and have the plugin's own code and the `@api` function both call it, so the two give one answer. Put the function in a file in `includes/` named for its topic.
 - Name it for the decision with the hook rules' predicates, `should_` for a decision a listener can change, `is_`, `has_` or `are_` for a state and `can_` for a capability, and type its return.
-- Keep the function defined and have the static answer no until the plugin has booted, as `should_show()` does until `dws_plugin_template/boot/succeeded` has fired, so the function never reaches WooCommerce where it is inactive or where the boot failed.
-- Expose no reader for a setting the decision reads, nor a generic `dws_tpl_get_option( $key )`, which would make every key, type and default contract. Another plugin that needs a stored value reads it through `get_option()` on the option's name.
+- Keep the function defined and have the static answer no until the plugin has booted, as `should_show()` does until `tiparna_plugin_template/boot/succeeded` has fired, so the function never reaches WooCommerce where it is inactive or where the boot failed.
+- Expose no reader for a setting the decision reads, nor a generic `tiparna_tpl_get_option( $key )`, which would make every key, type and default contract. Another plugin that needs a stored value reads it through `get_option()` on the option's name.
 - Tag the function `@api`, which `GlobalsTest` checks, and give it an Integration row. It is contract from its first release, so a break of it ships as the next major, as AGENTS.md's Contract section says.
 
 ## A filter at a decision point
@@ -1081,7 +1081,7 @@ Where other plugins should be able to change what the plugin decides, apply a fi
 		 * @param   bool     $shown    Whether the customer's paid orders reach the set number.
 		 * @param   \WP_User $customer The customer.
 		 */
-		return true === apply_filters( 'dws_plugin_template/greeting/should_show', \is_array( $paid ) && \count( $paid ) >= $threshold, $customer );
+		return true === apply_filters( 'tiparna_plugin_template/greeting/should_show', \is_array( $paid ) && \count( $paid ) >= $threshold, $customer );
 ```
 
 - Name the filter by AGENTS.md's hook rules, a predicate for a yes-or-no decision, and keep the strict comparison at the call site, so a listener that returns anything but `true` leaves the greeting out.
@@ -1104,7 +1104,7 @@ Each change the plugin makes to its data fires an action, so other plugins react
 		 * @param   int $record_id   The record's id.
 		 * @param   int $customer_id The customer's user id.
 		 */
-		do_action( 'dws_plugin_template/record/stored', $record_id, $customer_id );
+		do_action( 'tiparna_plugin_template/record/stored', $record_id, $customer_id );
 ```
 
 - Name it under the area it concerns, its last level a past participle, as AGENTS.md's hook rules say, with one action per kind of change, such as `record/stored` and `record/deleted`.
@@ -1132,7 +1132,7 @@ defined( 'ABSPATH' ) || exit;
  * @since   1.1.0
  * @version 1.1.0
  */
-interface DWS_TPL_Export_Format {
+interface TIPARNA_TPL_Export_Format {
 	/**
 	 * Returns the format's id, unique among the registered formats.
 	 *
@@ -1178,11 +1178,11 @@ A released interface freezes, since a new method breaks every implementer, so a 
 	 * @since   1.1.0
 	 * @version 1.1.0
 	 *
-	 * @param   \DWS_TPL_Export_Format $format The format.
+	 * @param   \TIPARNA_TPL_Export_Format $format The format.
 	 *
 	 * @return  bool
 	 */
-	public static function register( \DWS_TPL_Export_Format $format ): bool {
+	public static function register( \TIPARNA_TPL_Export_Format $format ): bool {
 		$id = $format->get_id();
 		if ( isset( self::$formats[ $id ] ) ) {
 			_doing_it_wrong( __METHOD__, esc_html( "The export format '$id' is registered already." ), '1.1.0' );
@@ -1194,11 +1194,11 @@ A released interface freezes, since a new method breaks every implementer, so a 
 	}
 ```
 
-3. In `includes/export-formats.php`, declare `dws_tpl_register_export_format( DWS_TPL_Export_Format $format ): bool`, `dws_tpl_get_export_format( string $id ): ?DWS_TPL_Export_Format` and `dws_tpl_get_export_formats(): array`, each tagged `@api` and a one-line delegate to `ExportFormats`.
+3. In `includes/export-formats.php`, declare `tiparna_tpl_register_export_format( TIPARNA_TPL_Export_Format $format ): bool`, `tiparna_tpl_get_export_format( string $id ): ?TIPARNA_TPL_Export_Format` and `tiparna_tpl_get_export_formats(): array`, each tagged `@api` and a one-line delegate to `ExportFormats`.
 
 4. Register and decide:
 
-- A built-in format registers itself in its component's `register_hooks()`, so a format whose component is gated off never registers and its lookup returns `null`. Another plugin registers its own on `dws_plugin_template/boot/succeeded`, as AGENTS.md's add-on convention says.
+- A built-in format registers itself in its component's `register_hooks()`, so a format whose component is gated off never registers and its lookup returns `null`. Another plugin registers its own on `tiparna_plugin_template/boot/succeeded`, as AGENTS.md's add-on convention says.
 - Read the set only when deciding or rendering, never in `register_hooks()`, where later components and other plugins have not registered yet. Nothing seals it, so a late registration takes part in every later decision.
 - One callback decides through the set, here the export, which writes in the format the site chose, `ExportFormats::get( $chosen )?->write( $customer_id )`, so a new format needs no callback of its own. Log a `Throwable` from another plugin's format and treat it as no format.
 - Never add a function per format: the three functions serve every format the set will hold.
@@ -1211,7 +1211,7 @@ A public hook's name is part of the plugin's contract, as its arguments, its opt
 2. Fire the old name too, until the next major, through `do_action_deprecated()` or `apply_filters_deprecated()` with the release's version and the new name as its replacement. The old name goes first, so a filter's callbacks on the new name see the final value:
 
 ```php
-$restricted = apply_filters_deprecated( 'dws_plugin_template/export/should_restrict', array( true ), '1.1.0', 'dws_plugin_template/data_export/should_restrict' );
+$restricted = apply_filters_deprecated( 'tiparna_plugin_template/export/should_restrict', array( true ), '1.1.0', 'tiparna_plugin_template/data_export/should_restrict' );
 
 /**
  * Filters whether the data export stays locked.
@@ -1223,7 +1223,7 @@ $restricted = apply_filters_deprecated( 'dws_plugin_template/export/should_restr
  *
  * @param   bool $restricted Whether the data export stays locked.
  */
-$restricted = apply_filters( 'dws_plugin_template/data_export/should_restrict', $restricted );
+$restricted = apply_filters( 'tiparna_plugin_template/data_export/should_restrict', $restricted );
 ```
 
 3. Add a changelog fragment with `composer changelog:add` that names the old and the new hook, with a minor significance and the Deprecated type.
@@ -1244,13 +1244,13 @@ An `@api` function or constant that a tagged release shipped is contract until t
  *
  * @since       1.0.0
  * @version     1.1.0
- * @deprecated  1.1.0 Use dws_tpl_get_record_limit().
+ * @deprecated  1.1.0 Use tiparna_tpl_get_record_limit().
  *
  * @return      int
  */
-function dws_tpl_get_limit(): int {
-	_deprecated_function( __FUNCTION__, '1.1.0', 'dws_tpl_get_record_limit()' );
-	return dws_tpl_get_record_limit();
+function tiparna_tpl_get_limit(): int {
+	_deprecated_function( __FUNCTION__, '1.1.0', 'tiparna_tpl_get_record_limit()' );
+	return tiparna_tpl_get_record_limit();
 }
 
 /**
@@ -1260,12 +1260,12 @@ function dws_tpl_get_limit(): int {
  *
  * @since       1.0.0
  * @version     1.1.0
- * @deprecated  1.1.0 Use DWS_TPL_RECORD_LIMIT.
+ * @deprecated  1.1.0 Use TIPARNA_TPL_RECORD_LIMIT.
  *
  * @var         int
  */
-#[\Deprecated( 'use DWS_TPL_RECORD_LIMIT', since: '1.1.0' )]
-const DWS_TPL_LIMIT = 10;
+#[\Deprecated( 'use TIPARNA_TPL_RECORD_LIMIT', since: '1.1.0' )]
+const TIPARNA_TPL_LIMIT = 10;
 ```
 
 2. Move the plugin's own calls to the replacement in the same release; PHPStan reports each use that remains.
@@ -1280,7 +1280,7 @@ A plugin listed on wordpress.org gets its updates and its language packs from th
 2. Add `readme.txt`, whose `Stable tag` the release checks against the `Version` header, whose floors repeat the entry file's headers, and whose changelog block `composer changelog:write` fills:
 
 ```text
-=== DWS Plugin Template ===
+=== Tiparna Plugin Template ===
 Contributors: TODO
 Tags: TODO
 Tested up to: TODO, the newest WordPress branch the plugin is tested on
@@ -1307,7 +1307,7 @@ TODO: what the plugin does, for the directory's listing.
 
 <!-- End changelog -->
 
-[See the full changelog on GitHub.](https://github.com/ahegyes/wordpress-plugin-template/blob/trunk/CHANGELOG.md)
+[See the full changelog on GitHub.](https://github.com/tiparna/plugin-template/blob/trunk/CHANGELOG.md)
 ```
 
 3. Wrap `CHANGELOG.md`'s version blocks in the same `<!-- Start changelog -->` and `<!-- End changelog -->` markers, require `pronamic/changelog-md-to-wordpress-plugin-readme-txt` in `require-dev`, and make `changelog:write` sync the file:
@@ -1363,7 +1363,7 @@ composer remove --dev --ignore-platform-req=php+ --no-interaction tiparna/framew
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
 ```
 
-3. In `dws-plugin-template.php`, delete the `Requires Plugins`, `WC requires at least` and `WC tested up to` headers, and in `tests/Unit/EntryHeadersTest.php` the row that ties `WC tested up to` to the locked WooCommerce.
+3. In `tiparna-plugin-template.php`, delete the `Requires Plugins`, `WC requires at least` and `WC tested up to` headers, and in `tests/Unit/EntryHeadersTest.php` the row that ties `WC tested up to` to the locked WooCommerce.
 
 4. In `functions.php`, delete the `FeaturesUtil` import, the `before_woocommerce_init` closure and the file docblock's clause on WooCommerce feature compatibility, so the hooks after the includes loop read:
 
@@ -1373,24 +1373,24 @@ composer remove --dev --ignore-platform-req=php+ --no-interaction tiparna/framew
 add_action(
 	'plugins_loaded',
 	static function (): void {
-		dws_tpl_plugin()->boot();
+		tiparna_tpl_plugin()->boot();
 	},
 	15
 );
 register_deactivation_hook(
-	DWS_TPL_FILE,
+	TIPARNA_TPL_FILE,
 	static function (): void {
-		dws_tpl_plugin()->deactivate();
+		tiparna_tpl_plugin()->deactivate();
 	}
 );
 ```
 
-5. In `src/Plugin.php`, log through core's `ErrorLogLogger`, which drops records below warning unless `WP_DEBUG` is on and takes the same threshold, so `DWS_TPL_DEBUG` still logs every level. Compose without the WooCommerce check, and leave the greeting out of `COMPONENTS`:
+5. In `src/Plugin.php`, log through core's `ErrorLogLogger`, which drops records below warning unless `WP_DEBUG` is on and takes the same threshold, so `TIPARNA_TPL_DEBUG` still logs every level. Compose without the WooCommerce check, and leave the greeting out of `COMPONENTS`:
 
 ```php
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 // ...
 
 	public const array COMPONENTS = array(
@@ -1409,8 +1409,8 @@ use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\Migr
 	// ...
 
 	public function __construct() {
-		$this->identity  = new PluginIdentity( DWS_TPL_FILE, self::SLUG, self::PREFIX );
-		$this->logger    = new ErrorLogLogger( $this->identity, \defined( 'DWS_TPL_DEBUG' ) && true === \constant( 'DWS_TPL_DEBUG' ) ? 'debug' : null );
+		$this->identity  = new PluginIdentity( TIPARNA_TPL_FILE, self::SLUG, self::PREFIX );
+		$this->logger    = new ErrorLogLogger( $this->identity, \defined( 'TIPARNA_TPL_DEBUG' ) && true === \constant( 'TIPARNA_TPL_DEBUG' ) ? 'debug' : null );
 		$this->scheduler = new Scheduler( $this->identity );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
@@ -1451,8 +1451,8 @@ use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\Migr
 				array(
 					'type'    => 'checkbox',
 					'id'      => Options::DELETE_DATA,
-					'title'   => __( 'Remove all data on uninstallation', 'dws-plugin-template' ),
-					'desc'    => __( 'Delete the plugin\'s data when it is uninstalled, so it must be configured again if it is installed later', 'dws-plugin-template' ),
+					'title'   => __( 'Remove all data on uninstallation', 'tiparna-plugin-template' ),
+					'desc'    => __( 'Delete the plugin\'s data when it is uninstalled, so it must be configured again if it is installed later', 'tiparna-plugin-template' ),
 					'default' => Options::DEFAULTS[ Options::DELETE_DATA ],
 				),
 			),
@@ -1460,14 +1460,14 @@ use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\Migr
 
 8. In `src/Options.php`, delete the greeting's three keys with their defaults, and add the settings page's limit with its default. `src/Migrations.php` stays as it is, since its first step stores every default in `DEFAULTS`. In `tests/Unit/MigrationsTest.php`, the fingerprint in `SEEDED_KEY_SETS` becomes the one the suite's failure names, since no release has stored the old keys.
 
-9. In `uninstall.php`, delete the `MetaTypes` import and `$dws_tpl_meta_types`, so the engine runs without WooCommerce's meta types:
+9. In `uninstall.php`, delete the `MetaTypes` import and `$tiparna_tpl_meta_types`, so the engine runs without WooCommerce's meta types:
 
 ```php
 	Uninstaller::run(
-		$dws_tpl_identity,
-		$dws_tpl_footprint,
+		$tiparna_tpl_identity,
+		$tiparna_tpl_footprint,
 		array(
-			'consent' => array( 'option' => $dws_tpl_consent ),
+			'consent' => array( 'option' => $tiparna_tpl_consent ),
 		)
 	);
 ```
@@ -1476,10 +1476,10 @@ use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\Migr
 
 ```json
 "mappings": {
-	"wp-content/plugins/dws-plugin-template": "."
+	"wp-content/plugins/tiparna-plugin-template": "."
 },
 "lifecycleScripts": {
-	"afterStart": "node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp core update-db && node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp plugin activate dws-plugin-template --context=cli"
+	"afterStart": "node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp core update-db && node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp plugin activate tiparna-plugin-template --context=cli"
 }
 ```
 
@@ -1488,7 +1488,7 @@ use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\Migr
 - `OptionsTest` and the Integration `MigrationsTest` read and seed `Options::LIMIT` where they read the greeting's keys, and a malformed limit reads its default 1.
 - `UninstallTest`, `PartialDeployTest` and `MultisiteTest` keep their consent rows, since the consent keeps its option; `UninstallTest` seeds and asserts no Action Scheduler action.
 - `PluginBootTest` expects nothing in `$plugin->kernel->skipped`, and drops the compatibility declaration's row and the `GreetingFeature` import.
-- `SettingsTest` covers `SettingsPage` in place of `Settings` and builds `new OptionsPage( $identity, Plugin::PREFIX, new SettingsPage( $identity ) )` over `new PluginIdentity( DWS_TPL_FILE, Plugin::SLUG, Plugin::PREFIX )` and renders it through `render_page()`, which first needs `wp-admin/includes/template.php`. It saves as `options.php` does: with `$GLOBALS['pagenow']` set to `options.php` and `$_REQUEST['option_page']` to `dws_tpl_general`, it calls `register_settings()`, then `update_option()` for each of the tab's options, with null for one the form did not post. `tearDownAfterClass()` removes each field's `pre_update_option_` filter and the group's `option_page_capability_` filter, and unregisters each setting.
-- `tests/EndToEnd/settings.spec.ts` drives the page's limit field at `options-general.php?page=dws_tpl` with the same keyboard checks, scoping axe to `form[action="options.php"]`, and expects WordPress's "Settings saved." after each save.
+- `SettingsTest` covers `SettingsPage` in place of `Settings` and builds `new OptionsPage( $identity, Plugin::PREFIX, new SettingsPage( $identity ) )` over `new PluginIdentity( TIPARNA_TPL_FILE, Plugin::SLUG, Plugin::PREFIX )` and renders it through `render_page()`, which first needs `wp-admin/includes/template.php`. It saves as `options.php` does: with `$GLOBALS['pagenow']` set to `options.php` and `$_REQUEST['option_page']` to `tiparna_tpl_general`, it calls `register_settings()`, then `update_option()` for each of the tab's options, with null for one the form did not post. `tearDownAfterClass()` removes each field's `pre_update_option_` filter and the group's `option_page_capability_` filter, and unregisters each setting.
+- `tests/EndToEnd/settings.spec.ts` drives the page's limit field at `options-general.php?page=tiparna_tpl` with the same keyboard checks, scoping axe to `form[action="options.php"]`, and expects WordPress's "Settings saved." after each save.
 
 12. Update `AGENTS.md`, `README.md` and `docs/ARCHITECTURE.md` wherever they name WooCommerce, the greeting, the settings tab or the order-tables declaration.

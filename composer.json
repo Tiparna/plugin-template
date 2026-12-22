@@ -1,13 +1,13 @@
 {
-	"name": "ahegyes/wordpress-plugin-template",
+	"name": "tiparna/plugin-template",
 	"description": "WordPress plugins on the framework packages start here, from one tested anatomy, so all are built alike and a fix found in one applies to all.",
 	"type": "wordpress-plugin",
 	"license": "GPL-3.0-or-later",
-	"homepage": "https://github.com/ahegyes/wordpress-plugin-template",
+	"homepage": "https://github.com/tiparna/plugin-template",
 	"authors": [
 		{
 			"name": "Contributors",
-			"homepage": "https://github.com/ahegyes/wordpress-plugin-template/graphs/contributors"
+			"homepage": "https://github.com/tiparna/plugin-template/graphs/contributors"
 		}
 	],
 
@@ -67,7 +67,7 @@
 
 	"autoload": {
 		"psr-4": {
-			"DeepWebSolutions\\PluginTemplate\\": "src/"
+			"Tiparna\\PluginTemplate\\": "src/"
 		},
 		"classmap": [
 			"models/"
@@ -78,7 +78,7 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"DeepWebSolutions\\PluginTemplate\\Tests\\": "tests/"
+			"Tiparna\\PluginTemplate\\Tests\\": "tests/"
 		}
 	},
 
@@ -123,7 +123,7 @@
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
 			"npm --prefix=. run build",
-			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/plugins/dws-plugin-template vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite"
+			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/plugins/tiparna-plugin-template vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite"
 		],
 		"test:integration:multisite": [
 			"Composer\\Config::disableProcessTimeout",
@@ -135,7 +135,7 @@
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
 			"npm --prefix=. run build",
-			"node_modules/.bin/wp-env --config .wp-env.multisite.json run cli --env-cwd=wp-content/plugins/dws-plugin-template vendor/bin/phpunit --testsuite=Integration --group=multisite"
+			"node_modules/.bin/wp-env --config .wp-env.multisite.json run cli --env-cwd=wp-content/plugins/tiparna-plugin-template vendor/bin/phpunit --testsuite=Integration --group=multisite"
 		],
 		"test:integration:redis": [
 			"Composer\\Config::disableProcessTimeout",
@@ -177,8 +177,8 @@
 	},
 
 	"extra": {
-		"text-domain": "dws-plugin-template",
-		"scoping-prefix": "DeepWebSolutions\\PluginTemplate\\Scoped",
+		"text-domain": "tiparna-plugin-template",
+		"scoping-prefix": "Tiparna\\PluginTemplate\\Scoped",
 		"installer-paths": {
 			"vendor/{$vendor}/{$name}/": [
 				"type:wordpress-plugin",
