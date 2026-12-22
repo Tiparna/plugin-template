@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
+namespace Tiparna\PluginTemplate\Tests\Integration;
 
-use DeepWebSolutions\PluginTemplate\Blocks;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Blocks;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
 
 #[CoversClass( Blocks::class )]
 final class BlocksTest extends TestCase {
@@ -19,12 +19,12 @@ final class BlocksTest extends TestCase {
 	}
 
 	public function test_the_example_block_registers_from_the_build_with_its_scripts_and_styles(): void {
-		$block = \WP_Block_Type_Registry::get_instance()->get_registered( 'dws-plugin-template/example-notice' );
+		$block = \WP_Block_Type_Registry::get_instance()->get_registered( 'tiparna-plugin-template/example-notice' );
 
 		self::assertInstanceOf( \WP_Block_Type::class, $block );
-		self::assertSame( array( 'dws-plugin-template-example-notice-editor-script' ), $block->editor_script_handles );
-		self::assertSame( array( 'dws-plugin-template-example-notice-editor-style' ), $block->editor_style_handles );
-		self::assertSame( array( 'dws-plugin-template-example-notice-style' ), $block->style_handles );
+		self::assertSame( array( 'tiparna-plugin-template-example-notice-editor-script' ), $block->editor_script_handles );
+		self::assertSame( array( 'tiparna-plugin-template-example-notice-editor-style' ), $block->editor_style_handles );
+		self::assertSame( array( 'tiparna-plugin-template-example-notice-style' ), $block->style_handles );
 		self::assertSame(
 			array(
 				array(
@@ -37,10 +37,10 @@ final class BlocksTest extends TestCase {
 	}
 
 	public function test_the_example_block_renders_its_text_in_the_visitors_language_with_its_style(): void {
-		$translate = static fn ( string $translation, string $text, string $domain ): string => 'dws-plugin-template' === $domain && 'An example notice from DWS Plugin Template.' === $text ? 'Ein Beispielhinweis.' : $translation;
+		$translate = static fn ( string $translation, string $text, string $domain ): string => 'tiparna-plugin-template' === $domain && 'An example notice from Tiparna Plugin Template.' === $text ? 'Ein Beispielhinweis.' : $translation;
 		add_filter( 'gettext', $translate, 10, 3 );
 		try {
-			$html = do_blocks( '<!-- wp:dws-plugin-template/example-notice {"className":"is-style-outlined"} /-->' );
+			$html = do_blocks( '<!-- wp:tiparna-plugin-template/example-notice {"className":"is-style-outlined"} /-->' );
 		} finally {
 			remove_filter( 'gettext', $translate );
 		}
@@ -48,7 +48,7 @@ final class BlocksTest extends TestCase {
 		$notice = \Dom\HTMLDocument::createFromString( '<!DOCTYPE html><html><body>' . $html . '</body></html>', \LIBXML_NOERROR )->querySelector( 'p' );
 
 		self::assertNotNull( $notice );
-		self::assertEqualsCanonicalizing( array( 'wp-block-dws-plugin-template-example-notice', 'is-style-outlined' ), \explode( ' ', (string) $notice->getAttribute( 'class' ) ) );
+		self::assertEqualsCanonicalizing( array( 'wp-block-tiparna-plugin-template-example-notice', 'is-style-outlined' ), \explode( ' ', (string) $notice->getAttribute( 'class' ) ) );
 		self::assertSame( 'Ein Beispielhinweis.', \trim( (string) $notice->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 	}
 
@@ -61,7 +61,7 @@ final class BlocksTest extends TestCase {
 
 		$blocks->enqueue_editor_script();
 
-		$asset = require plugin_dir_path( DWS_TPL_FILE ) . 'assets/build/editor.asset.php';
+		$asset = require plugin_dir_path( TIPARNA_TPL_FILE ) . 'assets/build/editor.asset.php';
 		self::assertTrue( wp_script_is( Plugin::SLUG . '-editor', 'enqueued' ) );
 		self::assertSame( $asset['dependencies'], wp_scripts()->registered[ Plugin::SLUG . '-editor' ]->deps );
 		self::assertSame( $asset['version'], wp_scripts()->registered[ Plugin::SLUG . '-editor' ]->ver );
@@ -76,6 +76,6 @@ final class BlocksTest extends TestCase {
 	}
 
 	protected static function make_assets(): Assets {
-		return new Assets( new PluginIdentity( DWS_TPL_FILE, Plugin::SLUG, Plugin::PREFIX ) );
+		return new Assets( new PluginIdentity( TIPARNA_TPL_FILE, Plugin::SLUG, Plugin::PREFIX ) );
 	}
 }

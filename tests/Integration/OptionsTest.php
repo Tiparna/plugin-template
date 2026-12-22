@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
+namespace Tiparna\PluginTemplate\Tests\Integration;
 
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 
 #[CoversClass( Options::class )]
 final class OptionsTest extends TestCase {

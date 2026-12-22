@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Unit;
+namespace Tiparna\PluginTemplate\Tests\Unit;
 
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\CompositeComponentInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\CompositeComponentInterface;
 
 #[CoversNothing]
 final class ComponentTreeTest extends TestCase {

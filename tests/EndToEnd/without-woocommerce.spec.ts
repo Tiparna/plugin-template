@@ -3,7 +3,7 @@ import { cli } from './cli';
 
 // WordPress core's own message for a plugin whose Requires Plugins header lists an inactive plugin.
 const DEPENDENCY =
-	'DWS Plugin Template requires 1 plugin to be installed and activated: WooCommerce.';
+	'Tiparna Plugin Template requires 1 plugin to be installed and activated: WooCommerce.';
 
 test.describe( 'Without WooCommerce', () => {
 	test.beforeAll( async ( { requestUtils } ) => {
@@ -18,7 +18,7 @@ test.describe( 'Without WooCommerce', () => {
 		page,
 	} ) => {
 		expect(
-			cli( 'eval', 'echo dws_tpl_plugin()->boundary->status;' )
+			cli( 'eval', 'echo tiparna_tpl_plugin()->boundary->status;' )
 		).toBe( 'blocked' );
 
 		const front = await page.goto( '/' );

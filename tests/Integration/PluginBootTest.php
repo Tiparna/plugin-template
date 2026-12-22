@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
+namespace Tiparna\PluginTemplate\Tests\Integration;
 
-use DeepWebSolutions\PluginTemplate\Greeting\GreetingFeature;
-use DeepWebSolutions\PluginTemplate\Migrations;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
-use DeepWebSolutions\PluginTemplate\Tests\Support\RunsRequestsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Greeting\GreetingFeature;
+use Tiparna\PluginTemplate\Migrations;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
+use Tiparna\PluginTemplate\Tests\Support\RunsRequestsTrait;
 
 #[CoversNothing]
 final class PluginBootTest extends TestCase {
@@ -17,19 +17,19 @@ final class PluginBootTest extends TestCase {
 	protected const string REVISION = Plugin::PREFIX . '_revision';
 
 	public function test_the_plugin_boots_and_skips_the_greeting_while_its_gate_is_off(): void {
-		$plugin = dws_tpl_plugin();
+		$plugin = tiparna_tpl_plugin();
 
 		self::assertSame( 'succeeded', $plugin->boundary->status );
 		self::assertSame( GreetingFeature::should_load() ? array() : array( GreetingFeature::class ), $plugin->kernel?->skipped );
 	}
 
 	public function test_the_entry_loads_every_include_but_those_whose_names_start_with_an_underscore(): void {
-		$includes = \dirname( DWS_TPL_FILE ) . '/includes/';
+		$includes = \dirname( TIPARNA_TPL_FILE ) . '/includes/';
 
 		self::assertContains( $includes . 'index.php', \get_included_files() );
-		self::assertIsInt( \file_put_contents( $includes . '_skipped-include.php', "<?php\nconst DWS_TPL_SKIPPED_INCLUDE = true;\n" ) );
+		self::assertIsInt( \file_put_contents( $includes . '_skipped-include.php', "<?php\nconst TIPARNA_TPL_SKIPPED_INCLUDE = true;\n" ) );
 		try {
-			$request = self::request( 'echo 0 < did_action( "dws_plugin_template/boot/succeeded" ) ? ( defined( "DWS_TPL_SKIPPED_INCLUDE" ) ? "loaded" : "skipped" ) : "not booted";' );
+			$request = self::request( 'echo 0 < did_action( "tiparna_plugin_template/boot/succeeded" ) ? ( defined( "TIPARNA_TPL_SKIPPED_INCLUDE" ) ? "loaded" : "skipped" ) : "not booted";' );
 		} finally {
 			\unlink( $includes . '_skipped-include.php' );
 		}

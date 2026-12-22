@@ -1,21 +1,21 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Unit;
+namespace Tiparna\PluginTemplate\Tests\Unit;
 
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\Tiparna\Framework\Core\Uninstallation\Uninstaller;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Uninstallation\Uninstaller;
 
 #[CoversNothing]
 final class FootprintTest extends TestCase {
 	// Prefix families a port keeps from its v1 names, which uninstall must still remove.
 	protected const array LEGACY_FAMILIES = array();
 
-	public function test_the_prefix_has_one_segment_after_dws_so_no_prefix_in_its_family_starts_with_another(): void {
-		self::assertMatchesRegularExpression( '/^dws_[a-z0-9]+$/', Plugin::PREFIX );
+	public function test_the_prefix_has_one_segment_after_tiparna_so_no_prefix_in_its_family_starts_with_another(): void {
+		self::assertMatchesRegularExpression( '/^tiparna_[a-z0-9]+$/', Plugin::PREFIX );
 	}
 
 	// Quality rehearses the fill-in at the longest prefix it accepts, which this row holds to the framework's own bound.
@@ -59,7 +59,7 @@ final class FootprintTest extends TestCase {
 		self::assertContains( $prefix, Plugin::FOOTPRINT['user_meta_site_prefixes'] );
 		self::assertContains( $prefix, Plugin::FOOTPRINT['user_meta_global_prefixes'] );
 		self::assertContains( $prefix . 'network_notices', Plugin::FOOTPRINT['network_options'] );
-		self::assertContains( 'dws_plugin_template/migration/run', Plugin::FOOTPRINT['cron_hooks'] );
+		self::assertContains( 'tiparna_plugin_template/migration/run', Plugin::FOOTPRINT['cron_hooks'] );
 		self::assertContains( Plugin::PREFIX, Plugin::FOOTPRINT['as_groups'] );
 	}
 
