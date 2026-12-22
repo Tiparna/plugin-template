@@ -1,13 +1,13 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
+namespace Tiparna\PluginTemplate\Tests\Integration;
 
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Tests\Support\RunsRequestsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Tests\Support\RunsRequestsTrait;
 
 #[CoversNothing]
 #[Group( 'multisite' )]
@@ -25,12 +25,12 @@ final class MultisiteTest extends TestCase {
 
 		try {
 			// WooCommerce installs itself on a new site's first request, which queries its tables before they exist and translates early on WordPress trunk, so that request runs without the plugin and only its exit status and last line count.
-			\exec( self::command( 'echo (int) defined( "DWS_TPL_FILE" );', '--url=' . get_home_url( $site_id, '/' ), '--skip-plugins=' . Plugin::SLUG ) . ' 2>&1', $installed, $status ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- The warm-up's output is WooCommerce's install, which the row does not judge.
+			\exec( self::command( 'echo (int) defined( "TIPARNA_TPL_FILE" );', '--url=' . get_home_url( $site_id, '/' ), '--skip-plugins=' . Plugin::SLUG ) . ' 2>&1', $installed, $status ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- The warm-up's output is WooCommerce's install, which the row does not judge.
 			$installed = \array_values( \array_filter( $installed, static fn ( string $line ): bool => '' !== \trim( $line ) ) );
 			self::assertSame( 0, $status, \implode( "\n", $installed ) );
 			self::assertSame( '0', \end( $installed ), \implode( "\n", $installed ) );
 
-			$request = self::request( 'echo did_action( "dws_plugin_template/boot/succeeded" );', '--url=' . get_home_url( $site_id, '/' ) );
+			$request = self::request( 'echo did_action( "tiparna_plugin_template/boot/succeeded" );', '--url=' . get_home_url( $site_id, '/' ) );
 
 			self::assertSame( '1', $request['last'], $request['output'] );
 			self::assertSame( 'no', get_blog_option( $site_id, Options::DELETE_DATA ) );

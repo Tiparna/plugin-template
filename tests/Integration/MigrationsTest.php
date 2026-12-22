@@ -1,16 +1,16 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
+namespace Tiparna\PluginTemplate\Tests\Integration;
 
-use DeepWebSolutions\PluginTemplate\Migrations;
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use DeepWebSolutions\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Migrations;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
+use Tiparna\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 
 #[CoversNothing]
 final class MigrationsTest extends TestCase {
@@ -35,7 +35,7 @@ final class MigrationsTest extends TestCase {
 		}
 		update_option( self::REVISION, 0 );
 
-		dws_tpl_plugin()->migrations?->run();
+		tiparna_tpl_plugin()->migrations?->run();
 
 		self::assertSame( 1, MigrationRunner::get_revision( self::REVISION ) );
 		foreach ( Options::DEFAULTS as $key => $default ) {
@@ -57,7 +57,7 @@ final class MigrationsTest extends TestCase {
 	public function test_the_first_step_throws_when_a_default_cannot_be_stored(): void {
 		global $wpdb;
 		delete_option( Options::DELETE_DATA );
-		$fail       = static fn ( string $query ): string => \str_contains( $query, "'" . Options::DELETE_DATA . "'" ) && \str_starts_with( \ltrim( $query ), 'INSERT' ) ? "SELECT * FROM {$wpdb->prefix}dws_tpl_missing" : $query;
+		$fail       = static fn ( string $query ): string => \str_contains( $query, "'" . Options::DELETE_DATA . "'" ) && \str_starts_with( \ltrim( $query ), 'INSERT' ) ? "SELECT * FROM {$wpdb->prefix}tiparna_tpl_missing" : $query;
 		$suppressed = $wpdb->suppress_errors();
 		add_filter( 'query', $fail );
 

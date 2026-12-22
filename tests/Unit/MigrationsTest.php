@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Unit;
+namespace Tiparna\PluginTemplate\Tests\Unit;
 
-use DeepWebSolutions\PluginTemplate\Migrations;
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Plugin;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Migrations;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Plugin;
 
 #[CoversNothing]
 final class MigrationsTest extends TestCase {

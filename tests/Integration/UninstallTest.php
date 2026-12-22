@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
+namespace Tiparna\PluginTemplate\Tests\Integration;
 
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Tests\Support\RunsRequestsTrait;
 use PHPUnit\Framework\Attributes\AfterClass;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Tests\Support\RunsRequestsTrait;
 
 #[CoversNothing]
 final class UninstallTest extends TestCase {
@@ -26,15 +26,15 @@ final class UninstallTest extends TestCase {
 	#[RunInSeparateProcess]
 	public function test_an_uninstall_checks_the_floors_of_its_own_main_file(): void {
 		\define( 'WP_UNINSTALL_PLUGIN', 'another-plugin/another-plugin.php' ); // A bulk uninstall keeps the first plugin's value for every later one.
-		$source = (string) \file_get_contents( DWS_TPL_FILE );
-		\file_put_contents( DWS_TPL_FILE, (string) \preg_replace( '/^(\s*\*\s*Requires PHP:\s*).*$/m', '${1}99.0', $source ) );
+		$source = (string) \file_get_contents( TIPARNA_TPL_FILE );
+		\file_put_contents( TIPARNA_TPL_FILE, (string) \preg_replace( '/^(\s*\*\s*Requires PHP:\s*).*$/m', '${1}99.0', $source ) );
 		$log = (string) \tempnam( \sys_get_temp_dir(), \str_replace( '_', '-', Plugin::PREFIX ) . '-uninstall-' );
 		\ini_set( 'error_log', $log ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- The child process's stderr would fail the test.
 
 		try {
-			include \dirname( DWS_TPL_FILE ) . '/uninstall.php';
+			include \dirname( TIPARNA_TPL_FILE ) . '/uninstall.php';
 		} finally {
-			\file_put_contents( DWS_TPL_FILE, $source );
+			\file_put_contents( TIPARNA_TPL_FILE, $source );
 		}
 
 		self::assertStringContainsString( 'below its PHP or WordPress floor', (string) \file_get_contents( $log ) );
@@ -50,10 +50,10 @@ final class UninstallTest extends TestCase {
 		set_transient( "{$prefix}boot_failure_seeded", 1, HOUR_IN_SECONDS );
 		update_user_option( self::USER, "{$prefix}hidden_notices", array( 'seeded' ) );
 		update_user_meta( self::USER, "{$prefix}network_hidden_notices", array( 'seeded' ) );
-		wp_schedule_single_event( \time() + HOUR_IN_SECONDS, 'dws_plugin_template/migration/run' );
+		wp_schedule_single_event( \time() + HOUR_IN_SECONDS, 'tiparna_plugin_template/migration/run' );
 		as_schedule_single_action( \time() + HOUR_IN_SECONDS, "{$prefix}seeded", array(), Plugin::PREFIX );
 
-		self::assertTrue( uninstall_plugin( plugin_basename( DWS_TPL_FILE ) ) );
+		self::assertTrue( uninstall_plugin( plugin_basename( TIPARNA_TPL_FILE ) ) );
 		wp_cache_flush();
 
 		self::assertFalse( get_option( Options::DELETE_DATA ) );
@@ -62,7 +62,7 @@ final class UninstallTest extends TestCase {
 		self::assertFalse( get_transient( "{$prefix}boot_failure_seeded" ) );
 		self::assertFalse( get_user_option( "{$prefix}hidden_notices", self::USER ) );
 		self::assertSame( '', get_user_meta( self::USER, "{$prefix}network_hidden_notices", true ) );
-		self::assertFalse( wp_next_scheduled( 'dws_plugin_template/migration/run' ) );
+		self::assertFalse( wp_next_scheduled( 'tiparna_plugin_template/migration/run' ) );
 		self::assertSame(
 			array(),
 			as_get_scheduled_actions(
@@ -75,7 +75,7 @@ final class UninstallTest extends TestCase {
 		);
 
 		// The other tests share the database, so the runner stores again what a new site starts with.
-		dws_tpl_plugin()->migrations?->run();
+		tiparna_tpl_plugin()->migrations?->run();
 		self::assertSame( 'no', get_option( Options::DELETE_DATA ) );
 	}
 
@@ -85,13 +85,13 @@ final class UninstallTest extends TestCase {
 
 		try {
 			// WordPress uninstalls a plugin in a request that never included it, as WP-CLI's --skip-plugins does here.
-			$request = self::request( 'require_once ABSPATH . "wp-admin/includes/plugin.php"; echo wp_json_encode( array( uninstall_plugin( "' . plugin_basename( DWS_TPL_FILE ) . '" ), get_option( "' . Options::DELETE_DATA . '" ) ) );', '--skip-plugins=' . Plugin::SLUG );
+			$request = self::request( 'require_once ABSPATH . "wp-admin/includes/plugin.php"; echo wp_json_encode( array( uninstall_plugin( "' . plugin_basename( TIPARNA_TPL_FILE ) . '" ), get_option( "' . Options::DELETE_DATA . '" ) ) );', '--skip-plugins=' . Plugin::SLUG );
 
 			self::assertSame( '[true,false]', $request['last'], $request['output'] );
 		} finally {
 			wp_cache_flush();
 			// The other tests share the database, so the runner stores again what a new site starts with.
-			dws_tpl_plugin()->migrations?->run();
+			tiparna_tpl_plugin()->migrations?->run();
 		}
 	}
 
@@ -99,15 +99,15 @@ final class UninstallTest extends TestCase {
 	public function test_a_web_uninstall_whose_engine_fails_ends_with_its_message_and_keeps_the_consent(): void {
 		global $wpdb;
 
-		\define( 'WP_UNINSTALL_PLUGIN', plugin_basename( DWS_TPL_FILE ) );
+		\define( 'WP_UNINSTALL_PLUGIN', plugin_basename( TIPARNA_TPL_FILE ) );
 		update_option( Options::DELETE_DATA, 'yes' );
 		$failing = "DELETE FROM `$wpdb->options` WHERE `option_name` = '" . self::REVISION . "'";
-		add_filter( 'query', static fn ( string $query ): string => \str_contains( $query, $failing ) ? 'SELECT * FROM dws_tpl_missing_table' : $query );
+		add_filter( 'query', static fn ( string $query ): string => \str_contains( $query, $failing ) ? 'SELECT * FROM tiparna_tpl_missing_table' : $query );
 		add_filter( 'wp_die_handler', static fn (): \Closure => static fn ( string $message, string $title, array $args ): never => throw new \LogicException( $args['response'] . ' ' . $message ) );
 		$wpdb->suppress_errors();
 
 		try {
-			include \dirname( DWS_TPL_FILE ) . '/uninstall.php';
+			include \dirname( TIPARNA_TPL_FILE ) . '/uninstall.php';
 			self::fail( 'The uninstall finished.' );
 		} catch ( \LogicException $died ) {
 			self::assertStringStartsWith( '500 Uninstall could not remove everything: option ' . self::REVISION, $died->getMessage() );
@@ -116,7 +116,7 @@ final class UninstallTest extends TestCase {
 			remove_all_filters( 'query' );
 			delete_option( Options::DELETE_DATA );
 			delete_option( self::REVISION );
-			dws_tpl_plugin()->migrations?->run();
+			tiparna_tpl_plugin()->migrations?->run();
 		}
 	}
 }

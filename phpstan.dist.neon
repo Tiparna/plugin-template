@@ -3,7 +3,7 @@ includes:
 	- vendor/szepeviktor/phpstan-wordpress/extension.neon
 	- vendor/johnbillion/wp-compat/extension.neon
 	- vendor/swissspidy/phpstan-no-private/rules.neon
-	- vendor/ahegyes/wordpress-configs/php/quality-assurance/phpstan.dist.neon
+	- vendor/tiparna/configs/php/quality-assurance/phpstan.dist.neon
 
 parameters:
 	paths:
@@ -15,7 +15,7 @@ parameters:
 		- src
 	# phpstan.safeguards.neon analyzes the entry at the oldest runtime it parses on, so this profile only scans it.
 	scanFiles:
-		- dws-plugin-template.php
+		- tiparna-plugin-template.php
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
 	# The scoped packages load through vendor-prefixed/scoper-autoload.php, which PHPStan does not read.
@@ -23,5 +23,5 @@ parameters:
 		- vendor-prefixed
 	# wp-compat reads the floor from the entry's Requires at least only while requiresAtLeast, which configs' profile sets, is null.
 	WPCompat:
-		pluginFile: dws-plugin-template.php
+		pluginFile: tiparna-plugin-template.php
 		requiresAtLeast: null

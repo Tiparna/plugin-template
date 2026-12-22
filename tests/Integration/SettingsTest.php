@@ -1,17 +1,17 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Integration;
+namespace Tiparna\PluginTemplate\Tests\Integration;
 
-use DeepWebSolutions\PluginTemplate\Greeting\AccountDashboardGreeting;
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsTab;
-use DeepWebSolutions\PluginTemplate\Settings;
-use DeepWebSolutions\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Greeting\AccountDashboardGreeting;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
+use Tiparna\PluginTemplate\Settings;
+use Tiparna\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 
 #[CoversClass( Settings::class )]
 final class SettingsTest extends TestCase {
@@ -74,7 +74,7 @@ final class SettingsTest extends TestCase {
 
 		$form = $this->render();
 
-		self::assertSame( 'DWS Plugin Template', self::$tab->get_label() );
+		self::assertSame( 'Tiparna Plugin Template', self::$tab->get_label() );
 		self::assertFalse( $form->getElementById( Options::GREETING_ENABLED )?->hasAttribute( 'checked' ) );
 		self::assertSame( '', $form->getElementById( Options::GREETING )?->getAttribute( 'value' ) );
 		self::assertSame( AccountDashboardGreeting::get_default_message(), $form->getElementById( Options::GREETING )?->getAttribute( 'placeholder' ) );

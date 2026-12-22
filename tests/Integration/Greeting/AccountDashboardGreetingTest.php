@@ -1,19 +1,19 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate\Tests\Integration\Greeting;
+namespace Tiparna\PluginTemplate\Tests\Integration\Greeting;
 
-use DeepWebSolutions\PluginTemplate\Greeting\AccountDashboardGreeting;
-use DeepWebSolutions\PluginTemplate\Options;
-use DeepWebSolutions\PluginTemplate\Plugin;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Asset\Assets;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Tests\Support\OrderStorageTrait;
-use DeepWebSolutions\PluginTemplate\Tests\Support\RestoresOptionsTrait;
-use DeepWebSolutions\PluginTemplate\Tests\Support\RunsRequestsTrait;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\PluginTemplate\Greeting\AccountDashboardGreeting;
+use Tiparna\PluginTemplate\Options;
+use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\PluginTemplate\Tests\Support\OrderStorageTrait;
+use Tiparna\PluginTemplate\Tests\Support\RestoresOptionsTrait;
+use Tiparna\PluginTemplate\Tests\Support\RunsRequestsTrait;
 
 #[CoversClass( AccountDashboardGreeting::class )]
 final class AccountDashboardGreetingTest extends TestCase {
@@ -80,8 +80,8 @@ final class AccountDashboardGreetingTest extends TestCase {
 	protected function clean_up(): void {
 		wp_set_current_user( 0 );
 		wp_delete_user( $this->customer );
-		wp_dequeue_style( 'dws-plugin-template-greeting' );
-		wp_deregister_style( 'dws-plugin-template-greeting' );
+		wp_dequeue_style( 'tiparna-plugin-template-greeting' );
+		wp_deregister_style( 'tiparna-plugin-template-greeting' );
 	}
 
 	public function test_the_greeting_hooks_the_account_dashboard_and_its_style(): void {
@@ -101,14 +101,14 @@ final class AccountDashboardGreetingTest extends TestCase {
 		$this->place_orders( $paid );
 		$decide = static fn (): mixed => $listener;
 		if ( ! \is_null( $listener ) ) {
-			add_filter( 'dws_plugin_template/greeting/should_show', $decide );
+			add_filter( 'tiparna_plugin_template/greeting/should_show', $decide );
 		}
 
 		try {
-			self::assertSame( $expected, dws_tpl_should_show_greeting( $this->customer ) );
+			self::assertSame( $expected, tiparna_tpl_should_show_greeting( $this->customer ) );
 			self::assertSame( $expected, '' !== $this->print() );
 		} finally {
-			remove_filter( 'dws_plugin_template/greeting/should_show', $decide );
+			remove_filter( 'tiparna_plugin_template/greeting/should_show', $decide );
 		}
 	}
 
@@ -120,12 +120,12 @@ final class AccountDashboardGreetingTest extends TestCase {
 			$received[] = array( $shown, $customer->ID );
 			return $shown;
 		};
-		add_filter( 'dws_plugin_template/greeting/should_show', $record, 10, 2 );
+		add_filter( 'tiparna_plugin_template/greeting/should_show', $record, 10, 2 );
 
 		try {
-			dws_tpl_should_show_greeting( $this->customer );
+			tiparna_tpl_should_show_greeting( $this->customer );
 		} finally {
-			remove_filter( 'dws_plugin_template/greeting/should_show', $record );
+			remove_filter( 'tiparna_plugin_template/greeting/should_show', $record );
 		}
 
 		self::assertSame( array( array( false, $this->customer ) ), $received );
@@ -141,13 +141,13 @@ final class AccountDashboardGreetingTest extends TestCase {
 			++$asked;
 			return true;
 		};
-		add_filter( 'dws_plugin_template/greeting/should_show', $listen );
+		add_filter( 'tiparna_plugin_template/greeting/should_show', $listen );
 
 		try {
-			self::assertFalse( dws_tpl_should_show_greeting( $this->customer ) );
-			self::assertFalse( dws_tpl_should_show_greeting( 0 ) );
+			self::assertFalse( tiparna_tpl_should_show_greeting( $this->customer ) );
+			self::assertFalse( tiparna_tpl_should_show_greeting( 0 ) );
 		} finally {
-			remove_filter( 'dws_plugin_template/greeting/should_show', $listen );
+			remove_filter( 'tiparna_plugin_template/greeting/should_show', $listen );
 		}
 
 		self::assertSame( 0, $asked );
@@ -163,23 +163,23 @@ final class AccountDashboardGreetingTest extends TestCase {
 			++$asked;
 			return true;
 		};
-		add_filter( 'dws_plugin_template/greeting/should_show', $listen );
-		self::assertGreaterThan( 0, did_action( 'dws_plugin_template/boot/succeeded' ) );
-		$fired = $wp_actions['dws_plugin_template/boot/succeeded'];
-		unset( $wp_actions['dws_plugin_template/boot/succeeded'] );
+		add_filter( 'tiparna_plugin_template/greeting/should_show', $listen );
+		self::assertGreaterThan( 0, did_action( 'tiparna_plugin_template/boot/succeeded' ) );
+		$fired = $wp_actions['tiparna_plugin_template/boot/succeeded'];
+		unset( $wp_actions['tiparna_plugin_template/boot/succeeded'] );
 
 		try {
-			self::assertFalse( dws_tpl_should_show_greeting( $this->customer ) );
+			self::assertFalse( tiparna_tpl_should_show_greeting( $this->customer ) );
 		} finally {
-			$wp_actions['dws_plugin_template/boot/succeeded'] = $fired;
-			remove_filter( 'dws_plugin_template/greeting/should_show', $listen );
+			$wp_actions['tiparna_plugin_template/boot/succeeded'] = $fired;
+			remove_filter( 'tiparna_plugin_template/greeting/should_show', $listen );
 		}
 
 		self::assertSame( 0, $asked );
 	}
 
 	public function test_with_woocommerce_inactive_the_decision_answers_no(): void {
-		$request = self::request( 'echo (int) dws_tpl_should_show_greeting( ' . $this->customer . ' );', '--skip-plugins=woocommerce' );
+		$request = self::request( 'echo (int) tiparna_tpl_should_show_greeting( ' . $this->customer . ' );', '--skip-plugins=woocommerce' );
 
 		self::assertSame( 0, $request['status'], $request['output'] );
 		self::assertSame( '0', $request['last'], $request['output'] );
@@ -187,7 +187,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 
 	public function test_the_greeting_style_loads_on_the_account_dashboard_only(): void {
 		new AccountDashboardGreeting( self::make_assets() )->enqueue_style();
-		self::assertFalse( wp_style_is( 'dws-plugin-template-greeting' ) );
+		self::assertFalse( wp_style_is( 'tiparna-plugin-template-greeting' ) );
 
 		add_filter( 'woocommerce_is_account_page', '__return_true' );
 		try {
@@ -196,8 +196,8 @@ final class AccountDashboardGreetingTest extends TestCase {
 			remove_filter( 'woocommerce_is_account_page', '__return_true' );
 		}
 
-		self::assertTrue( wp_style_is( 'dws-plugin-template-greeting' ) );
-		self::assertSame( plugins_url( 'assets/build/greeting.css', DWS_TPL_FILE ), wp_styles()->registered['dws-plugin-template-greeting']->src );
+		self::assertTrue( wp_style_is( 'tiparna-plugin-template-greeting' ) );
+		self::assertSame( plugins_url( 'assets/build/greeting.css', TIPARNA_TPL_FILE ), wp_styles()->registered['tiparna-plugin-template-greeting']->src );
 	}
 
 	public function test_the_greeting_style_skips_the_account_page_endpoints(): void {
@@ -212,7 +212,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 			remove_filter( 'woocommerce_is_account_page', '__return_true' );
 		}
 
-		self::assertFalse( wp_style_is( 'dws-plugin-template-greeting' ) );
+		self::assertFalse( wp_style_is( 'tiparna-plugin-template-greeting' ) );
 	}
 
 	public function test_the_greeting_style_skips_logged_out_visitors(): void {
@@ -224,11 +224,11 @@ final class AccountDashboardGreetingTest extends TestCase {
 			remove_filter( 'woocommerce_is_account_page', '__return_true' );
 		}
 
-		self::assertFalse( wp_style_is( 'dws-plugin-template-greeting' ) );
+		self::assertFalse( wp_style_is( 'tiparna-plugin-template-greeting' ) );
 	}
 
 	public function test_the_greeting_style_enqueues_only_a_stylesheet_it_registered(): void {
-		wp_register_style( 'dws-plugin-template-greeting', 'https://example.org/other.css', array(), '1' );
+		wp_register_style( 'tiparna-plugin-template-greeting', 'https://example.org/other.css', array(), '1' );
 		add_filter( 'woocommerce_is_account_page', '__return_true' );
 		try {
 			new AccountDashboardGreeting( self::make_assets() )->enqueue_style();
@@ -236,7 +236,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 			remove_filter( 'woocommerce_is_account_page', '__return_true' );
 		}
 
-		self::assertFalse( wp_style_is( 'dws-plugin-template-greeting' ) );
+		self::assertFalse( wp_style_is( 'tiparna-plugin-template-greeting' ) );
 	}
 
 	public function test_a_customer_whose_orders_reach_the_set_number_is_greeted_as_text(): void {
@@ -247,7 +247,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 		$notice = \Dom\HTMLDocument::createFromString( '<!DOCTYPE html><html><body>' . $this->print() . '</body></html>', \LIBXML_NOERROR )->querySelector( '[role="status"]' );
 
 		self::assertNotNull( $notice );
-		self::assertSame( 'greeting', $notice->getAttribute( 'data-dws-plugin-template' ) );
+		self::assertSame( 'greeting', $notice->getAttribute( 'data-tiparna-plugin-template' ) );
 		self::assertSame( 'Hi & <b>welcome</b>', \trim( (string) $notice->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 	}
 
@@ -314,6 +314,6 @@ final class AccountDashboardGreetingTest extends TestCase {
 	}
 
 	protected static function make_assets(): Assets {
-		return new Assets( new PluginIdentity( DWS_TPL_FILE, Plugin::SLUG, Plugin::PREFIX ) );
+		return new Assets( new PluginIdentity( TIPARNA_TPL_FILE, Plugin::SLUG, Plugin::PREFIX ) );
 	}
 }

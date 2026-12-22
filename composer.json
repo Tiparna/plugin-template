@@ -1,40 +1,36 @@
 {
-	"name": "ahegyes/wordpress-plugin-template",
-	"description": "WordPress plugins on the wp-framework packages start here, from one tested anatomy, so all are built alike and a fix found in one applies to all.",
+	"name": "tiparna/plugin-template",
+	"description": "WordPress plugins on the framework packages start here, from one tested anatomy, so all are built alike and a fix found in one applies to all.",
 	"type": "wordpress-plugin",
 	"license": "GPL-3.0-or-later",
-	"homepage": "https://github.com/ahegyes/wordpress-plugin-template",
+	"homepage": "https://github.com/tiparna/plugin-template",
 	"authors": [
 		{
-			"name": "Contributors",
-			"homepage": "https://github.com/ahegyes/wordpress-plugin-template/graphs/contributors"
+			"name": "Tiparna contributors",
+			"homepage": "https://github.com/tiparna/plugin-template/graphs/contributors"
 		}
 	],
 
 	"repositories": [
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-bootstrap"
+			"url": "https://github.com/tiparna/framework-bootstrap"
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-shared"
+			"url": "https://github.com/tiparna/framework-shared"
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-core"
+			"url": "https://github.com/tiparna/framework-core"
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-settings"
+			"url": "https://github.com/tiparna/framework-settings"
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-woocommerce"
-		},
-		{
-			"type": "vcs",
-			"url": "https://github.com/ahegyes/wordpress-configs"
+			"url": "https://github.com/tiparna/framework-woocommerce"
 		},
 		{
 			"type": "composer",
@@ -47,12 +43,6 @@
 		"php": ">=8.5"
 	},
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
-		"ahegyes/wp-framework-bootstrap": "^2.0",
-		"ahegyes/wp-framework-core": "^2.0",
-		"ahegyes/wp-framework-settings": "^2.0",
-		"ahegyes/wp-framework-shared": "^2.0",
-		"ahegyes/wp-framework-woocommerce": "^2.0",
 		"automattic/jetpack-changelogger": "^7",
 		"composer/semver": "^3.4",
 		"humbug/php-scoper": "^0.18",
@@ -61,9 +51,15 @@
 		"php-di/php-di": "^7.1.1",
 		"php-stubs/woocommerce-stubs": "^11.3",
 		"phpunit/phpunit": "^13",
+		"tiparna/configs": "^2.0",
+		"tiparna/framework-bootstrap": "^2.0",
+		"tiparna/framework-core": "^2.0",
+		"tiparna/framework-settings": "^2.0",
+		"tiparna/framework-shared": "^2.0",
+		"tiparna/framework-woocommerce": "^2.0",
 		"wp-plugin/redis-cache": "^3.0",
 		"wp-plugin/sqlite-object-cache": "^1.6",
-		"wp-plugin/woocommerce": "^11.3"
+		"wp-plugin/woocommerce": "^11.4"
 	},
 
 	"minimum-stability": "dev",
@@ -71,7 +67,7 @@
 
 	"autoload": {
 		"psr-4": {
-			"DeepWebSolutions\\PluginTemplate\\": "src/"
+			"Tiparna\\PluginTemplate\\": "src/"
 		},
 		"classmap": [
 			"models/"
@@ -82,13 +78,13 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"DeepWebSolutions\\PluginTemplate\\Tests\\": "tests/"
+			"Tiparna\\PluginTemplate\\Tests\\": "tests/"
 		}
 	},
 
 	"scripts": {
 		"post-autoload-dump": [
-			"DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump"
+			"Tiparna\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump"
 		],
 
 		"generate-autoloader": "@composer dump-autoload -o",
@@ -127,7 +123,7 @@
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
 			"npm --prefix=. run build",
-			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/plugins/dws-plugin-template vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite"
+			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/plugins/tiparna-plugin-template vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite"
 		],
 		"test:integration:multisite": [
 			"Composer\\Config::disableProcessTimeout",
@@ -139,7 +135,7 @@
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
 			"npm --prefix=. run build",
-			"node_modules/.bin/wp-env --config .wp-env.multisite.json run cli --env-cwd=wp-content/plugins/dws-plugin-template vendor/bin/phpunit --testsuite=Integration --group=multisite"
+			"node_modules/.bin/wp-env --config .wp-env.multisite.json run cli --env-cwd=wp-content/plugins/tiparna-plugin-template vendor/bin/phpunit --testsuite=Integration --group=multisite"
 		],
 		"test:integration:redis": [
 			"Composer\\Config::disableProcessTimeout",
@@ -181,8 +177,8 @@
 	},
 
 	"extra": {
-		"text-domain": "dws-plugin-template",
-		"scoping-prefix": "DeepWebSolutions\\PluginTemplate\\Scoped",
+		"text-domain": "tiparna-plugin-template",
+		"scoping-prefix": "Tiparna\\PluginTemplate\\Scoped",
 		"installer-paths": {
 			"vendor/{$vendor}/{$name}/": [
 				"type:wordpress-plugin",

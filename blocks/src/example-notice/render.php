@@ -7,10 +7,10 @@
  * @since   1.0.0
  * @version 1.0.0
  *
- * @package DeepWebSolutions\PluginTemplate
+ * @package Tiparna\PluginTemplate
  */
 
 defined( 'ABSPATH' ) || exit;
 
 ?>
-<p <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress escapes every attribute it returns. ?>><?php esc_html_e( 'An example notice from DWS Plugin Template.', 'dws-plugin-template' ); ?></p>
+<p <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress escapes every attribute it returns. ?>><?php esc_html_e( 'An example notice from Tiparna Plugin Template.', 'tiparna-plugin-template' ); ?></p>

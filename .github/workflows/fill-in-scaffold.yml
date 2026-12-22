@@ -16,11 +16,11 @@ on:
         required: true
         type: string
       php-namespace:
-        description: 'PHP namespace segment after DeepWebSolutions\, such as "AcmeOrders"'
+        description: 'PHP namespace segment after Tiparna\, such as "AcmeOrders"'
         required: true
         type: string
       prefix:
-        description: 'Prefix of the global functions, constants and stored data, dws_ plus one segment of up to 28 lowercase letters and digits, such as "dws_ao"'
+        description: 'Prefix of the global functions, constants and stored data, tiparna_ plus one segment of up to 24 lowercase letters and digits, such as "tiparna_ao"'
         required: true
         type: string
       wp-env-port:

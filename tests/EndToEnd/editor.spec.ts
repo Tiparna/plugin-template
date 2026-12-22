@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@wordpress/e2e-test-utils-playwright';
 
-const NAME = 'dws-plugin-template/example-notice';
-const TEXT = 'An example notice from DWS Plugin Template.';
+const NAME = 'tiparna-plugin-template/example-notice';
+const TEXT = 'An example notice from Tiparna Plugin Template.';
 
 test.describe( 'Block editor', () => {
 	let post: number | null = null;
@@ -56,11 +56,11 @@ test.describe( 'Block editor', () => {
 		await page.goto( `/?p=${ post }` );
 
 		const notice = page.locator(
-			'.wp-block-dws-plugin-template-example-notice.is-style-outlined'
+			'.wp-block-tiparna-plugin-template-example-notice.is-style-outlined'
 		);
 		await expect( notice ).toHaveText( TEXT );
 		const results = await new AxeBuilder( { page } )
-			.include( '.wp-block-dws-plugin-template-example-notice' )
+			.include( '.wp-block-tiparna-plugin-template-example-notice' )
 			.analyze();
 		expect( results.violations ).toEqual( [] );
 	} );

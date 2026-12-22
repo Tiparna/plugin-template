@@ -32,7 +32,7 @@ test.describe( 'Settings tab', () => {
 	test.beforeEach( async ( { admin } ) => {
 		await admin.visitAdminPage(
 			'admin.php',
-			'page=wc-settings&tab=dws_tpl'
+			'page=wc-settings&tab=tiparna_tpl'
 		);
 	} );
 
@@ -63,7 +63,7 @@ test.describe( 'Settings tab', () => {
 		expect(
 			cli(
 				'eval',
-				'var_export( get_option( "dws_tpl_greeting_orders" ) );'
+				'var_export( get_option( "tiparna_tpl_greeting_orders" ) );'
 			)
 		).toBe( "''" );
 		const emptied = await new AxeBuilder( { page } )

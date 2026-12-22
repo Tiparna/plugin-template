@@ -7,8 +7,8 @@ export default function Edit() {
 	return (
 		<p { ...useBlockProps() }>
 			{ __(
-				'An example notice from DWS Plugin Template.',
-				'dws-plugin-template'
+				'An example notice from Tiparna Plugin Template.',
+				'tiparna-plugin-template'
 			) }
 		</p>
 	);

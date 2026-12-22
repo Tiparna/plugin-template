@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate;
+namespace Tiparna\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Asset\Assets;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -57,7 +57,7 @@ final class Blocks implements ComponentInterface {
 	 * @return  void
 	 */
 	public function register_blocks(): void {
-		wp_register_block_types_from_metadata_collection( plugin_dir_path( DWS_TPL_FILE ) . 'blocks/build', plugin_dir_path( DWS_TPL_FILE ) . 'blocks/build/blocks-manifest.php' );
+		wp_register_block_types_from_metadata_collection( plugin_dir_path( TIPARNA_TPL_FILE ) . 'blocks/build', plugin_dir_path( TIPARNA_TPL_FILE ) . 'blocks/build/blocks-manifest.php' );
 	}
 
 	/**

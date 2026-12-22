@@ -7,7 +7,7 @@
  * @since   1.0.0
  * @version 1.0.0
  *
- * @package DeepWebSolutions\PluginTemplate
+ * @package Tiparna\PluginTemplate
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -22,8 +22,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return  string
  */
-function dws_tpl_get_plugin_slug(): string {
-	return get_file_data( DWS_TPL_FILE, array( 'TextDomain' => 'Text Domain' ) )['TextDomain'];
+function tiparna_tpl_get_plugin_slug(): string {
+	return get_file_data( TIPARNA_TPL_FILE, array( 'TextDomain' => 'Text Domain' ) )['TextDomain'];
 }
 
 /**
@@ -38,9 +38,9 @@ function dws_tpl_get_plugin_slug(): string {
  *
  * @return  string
  */
-function dws_tpl_get_plugin_name(): string {
-	$name = get_file_data( DWS_TPL_FILE, array( 'Name' => 'Plugin Name' ) )['Name'];
-	return 0 < did_action( 'init' ) ? translate( $name, 'dws-plugin-template' ) : $name; // phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText -- A header field, which make-pot extracts and WordPress itself translates through translate().
+function tiparna_tpl_get_plugin_name(): string {
+	$name = get_file_data( TIPARNA_TPL_FILE, array( 'Name' => 'Plugin Name' ) )['Name'];
+	return 0 < did_action( 'init' ) ? translate( $name, 'tiparna-plugin-template' ) : $name; // phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText -- A header field, which make-pot extracts and WordPress itself translates through translate().
 }
 
 /**
@@ -53,6 +53,6 @@ function dws_tpl_get_plugin_name(): string {
  *
  * @return  string
  */
-function dws_tpl_get_plugin_version(): string {
-	return get_file_data( DWS_TPL_FILE, array( 'Version' => 'Version' ) )['Version'];
+function tiparna_tpl_get_plugin_version(): string {
+	return get_file_data( TIPARNA_TPL_FILE, array( 'Version' => 'Version' ) )['Version'];
 }

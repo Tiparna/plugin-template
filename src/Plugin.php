@@ -1,19 +1,19 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\PluginTemplate;
+namespace Tiparna\PluginTemplate;
 
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Asset\Assets;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginBoot;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\PluginKernel;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\Core\Scheduling\SchedulerInterface;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
-use DeepWebSolutions\PluginTemplate\Scoped\DeepWebSolutions\Framework\WooCommerce\WooCommerceRequirement;
-use DeepWebSolutions\PluginTemplate\Scoped\DI\ContainerBuilder;
-use DeepWebSolutions\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Tiparna\PluginTemplate\Scoped\DI\ContainerBuilder;
+use Tiparna\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginBoot;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginKernel;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\Scheduler;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Logging\WooCommerceLogger;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ final class Plugin {
 	 *
 	 * @var     string
 	 */
-	public const string SLUG = 'dws-plugin-template';
+	public const string SLUG = 'tiparna-plugin-template';
 
 	/**
 	 * The prefix of the names the plugin stores its data under, and its Action Scheduler group.
@@ -44,7 +44,7 @@ final class Plugin {
 	 *
 	 * @var     string
 	 */
-	public const string PREFIX = 'dws_tpl';
+	public const string PREFIX = 'tiparna_tpl';
 
 	/**
 	 * The top-level components, in hook-registration order.
@@ -74,8 +74,8 @@ final class Plugin {
 		'option_prefixes'           => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
 		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
 		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
-		'network_options'           => array( 'dws_tpl_network_notices' ),
-		'cron_hooks'                => array( 'dws_plugin_template/migration/run' ),
+		'network_options'           => array( 'tiparna_tpl_network_notices' ),
+		'cron_hooks'                => array( 'tiparna_plugin_template/migration/run' ),
 		'as_groups'                 => array( self::PREFIX ),
 	);
 
@@ -150,8 +150,8 @@ final class Plugin {
 	 * @version 1.0.0
 	 */
 	public function __construct() {
-		$this->identity  = new PluginIdentity( DWS_TPL_FILE, self::SLUG, self::PREFIX );
-		$this->logger    = new WooCommerceLogger( $this->identity, \defined( 'DWS_TPL_DEBUG' ) && true === \constant( 'DWS_TPL_DEBUG' ) ? 'debug' : null );
+		$this->identity  = new PluginIdentity( TIPARNA_TPL_FILE, self::SLUG, self::PREFIX );
+		$this->logger    = new WooCommerceLogger( $this->identity, \defined( 'TIPARNA_TPL_DEBUG' ) && true === \constant( 'TIPARNA_TPL_DEBUG' ) ? 'debug' : null );
 		$this->scheduler = new Scheduler( $this->identity );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}

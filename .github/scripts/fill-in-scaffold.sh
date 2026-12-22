@@ -22,10 +22,13 @@ done
 # A namespace that is a reserved word, such as List, parses from PHP 8.0 only, which the fill-in job's PHP 7.4 syntax
 # check refuses.
 [[ $NS =~ ^[A-Za-z][A-Za-z0-9]*$ ]] || fail 'php-namespace must match ^[A-Za-z][A-Za-z0-9]*$.'
-# One segment after dws_ keeps every prefix in one plugin's family from starting another plugin's; the framework's
+# PHP compares namespaces without regard to case, and Tiparna\Framework and Tiparna\Config hold the framework and its
+# shared tooling.
+[[ ${NS,,} != framework && ${NS,,} != config ]] || fail 'php-namespace must not be Framework or Config, in any letter case.'
+# One segment after tiparna_ keeps every prefix in one plugin's family from starting another plugin's; the framework's
 # identity takes a prefix of at most 32 characters, which Quality's rehearsal at the cap checks, and its admin notices
 # refuse a network or hidden segment.
-[[ $PREFIX =~ ^dws_[a-z0-9]{1,28}$ && $PREFIX != dws_network && $PREFIX != dws_hidden ]] || fail 'prefix must match ^dws_[a-z0-9]{1,28}$ and must not be dws_network or dws_hidden.'
+[[ $PREFIX =~ ^tiparna_[a-z0-9]{1,24}$ && $PREFIX != tiparna_network && $PREFIX != tiparna_hidden ]] || fail 'prefix must match ^tiparna_[a-z0-9]{1,24}$ and must not be tiparna_network or tiparna_hidden.'
 # The ports land in JSON numbers, where a leading zero is invalid, and the tests, multisite, Redis and SQLite
 # environments and the Redis server take the next five; none may be the template's own 8811 to 8816, which the leftover
 # check below refuses.
@@ -58,20 +61,20 @@ git rm --quiet includes/_disabled-example.php
 # The template's recipe test loads the recipe's SafeguardsTest, which a plugin that applies the recipe declares
 # itself, so only the plugin's own copy stays.
 git rm --quiet tests/Integration/SafeguardRecipeTest.php
-git mv dws-plugin-template.php "$SLUG.php"
+git mv tiparna-plugin-template.php "$SLUG.php"
 
 # GitHub refuses a GITHUB_TOKEN push that changes a workflow, so the workflows read the slug from composer.json
 # instead.
 # shellcheck disable=SC2016
 git ls-files -z -- . ':!.github/workflows/' ':!.github/scripts/fill-in-scaffold.sh' | xargs -0 perl -pi -e '
-	s{ahegyes/wordpress-plugin-template}{$ENV{REPO}}g;
-	s/^# wordpress-plugin-template$/# $ENV{REPO_NAME}/;
-	s/dws-plugin-template/$ENV{SLUG}/g;
-	s/dws_plugin_template/$ENV{HOOK_ROOT}/g;
-	s/dws_tpl/$ENV{PREFIX}/g;
-	s/DWS_TPL/$ENV{SCREAMING_PREFIX}/g;
+	s{tiparna/plugin-template}{$ENV{REPO}}g;
+	s/^# plugin-template$/# $ENV{REPO_NAME}/;
+	s/tiparna-plugin-template/$ENV{SLUG}/g;
+	s/tiparna_plugin_template/$ENV{HOOK_ROOT}/g;
+	s/tiparna_tpl/$ENV{PREFIX}/g;
+	s/TIPARNA_TPL/$ENV{SCREAMING_PREFIX}/g;
 	s/PluginTemplate/$ENV{NS}/g;
-	s/DWS Plugin Template/$ENV{PLUGIN_NAME}/g;
+	s/Tiparna Plugin Template/$ENV{PLUGIN_NAME}/g;
 '
 
 # The locks' integrity hashes and version strings belong to other packages.
@@ -109,7 +112,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 node_modules/.bin/wp-scripts format '{blocks/src,assets/src,tests/EndToEnd}/**/*.{js,jsx,ts,tsx}'
 
 status=0
-if git grep -n -I -E 'dws-plugin-template|dws_plugin_template|dws_tpl|DWS_TPL|PluginTemplate|DWS Plugin Template|wordpress-plugin-template' -- . ':!.github/scripts/fill-in-scaffold.sh'; then
+if git grep -n -I -E 'tiparna-plugin-template|tiparna_plugin_template|tiparna_tpl|TIPARNA_TPL|PluginTemplate|Tiparna Plugin Template|tiparna/plugin-template|^# plugin-template$' -- . ':!.github/scripts/fill-in-scaffold.sh'; then
 	echo "::error::The fill-in left the template's names above."
 	status=1
 fi
