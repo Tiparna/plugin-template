@@ -7,22 +7,22 @@
 	<exclude-pattern>*/blocks/build/*</exclude-pattern>
 	<exclude-pattern>*/assets/build/*</exclude-pattern>
 
-	<!-- Every global the plugin declares starts with its prefix or sits in its namespace, and every hook it fires starts with its slug's root. -->
+	<!-- Validate every gettext call uses the plugin's text domain. -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="tiparna-plugin-template"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Every global the plugin declares starts with its prefix or sits in its namespace, and every hook it fires starts with its slug in snake case. -->
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
 				<element value="tiparna_tpl"/>
 				<element value="tiparna_plugin_template"/>
 				<element value="Tiparna\PluginTemplate"/>
-			</property>
-		</properties>
-	</rule>
-
-	<!-- Validate every gettext call uses the plugin's text domain. -->
-	<rule ref="WordPress.WP.I18n">
-		<properties>
-			<property name="text_domain" type="array">
-				<element value="tiparna-plugin-template"/>
 			</property>
 		</properties>
 	</rule>

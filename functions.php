@@ -36,7 +36,7 @@ add_action(
 	'before_woocommerce_init',
 	static function (): void {
 		if ( class_exists( FeaturesUtil::class ) ) { // WooCommerce fires the hook in releases older than the class, below the floor the boot checks later.
-			FeaturesUtil::declare_compatibility( 'custom_order_tables', TIPARNA_TPL_FILE, false ); // Each WooCommerce feature flag is declared from evidence.
+			FeaturesUtil::declare_compatibility( 'custom_order_tables', TIPARNA_TPL_FILE, false ); // The flag is false until the plugin's order code is verified on both order storages.
 		}
 	}
 );

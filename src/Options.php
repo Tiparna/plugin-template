@@ -44,7 +44,7 @@ final class Options {
 	public const string GREETING_ENABLED = 'tiparna_tpl_greeting_enabled';
 
 	/**
-	 * The option that holds the number of orders a customer places before the greeting shows.
+	 * The option that holds the number of paid orders a customer needs before the greeting shows.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -97,7 +97,7 @@ final class Options {
 	 * @return  bool
 	 */
 	public static function get_bool( string $key ): bool {
-		$default = self::get_default( $key );
+		$default = self::DEFAULTS[ $key ] ?? null;
 		return \filter_var( get_option( $key, $default ), \FILTER_VALIDATE_BOOL, \FILTER_NULL_ON_FAILURE ) ?? \filter_var( $default, \FILTER_VALIDATE_BOOL );
 	}
 
@@ -112,7 +112,7 @@ final class Options {
 	 * @return  int
 	 */
 	public static function get_int( string $key ): int {
-		$default = self::get_default( $key );
+		$default = self::DEFAULTS[ $key ] ?? null;
 		return \filter_var( get_option( $key, $default ), \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE ) ?? \filter_var( $default, \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE ) ?? 0;
 	}
 
@@ -127,27 +127,10 @@ final class Options {
 	 * @return  string
 	 */
 	public static function get_string( string $key ): string {
-		$default = self::get_default( $key );
+		$default = self::DEFAULTS[ $key ] ?? null;
 		$stored  = get_option( $key, $default );
+
 		return \is_string( $stored ) ? $stored : ( \is_string( $default ) ? $default : '' );
-	}
-
-	// endregion
-
-	// region HELPERS
-
-	/**
-	 * Returns the option's default, or null for an option without one.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @param   string $key The option's key.
-	 *
-	 * @return  mixed
-	 */
-	protected static function get_default( string $key ): mixed {
-		return self::DEFAULTS[ $key ] ?? null;
 	}
 
 	// endregion

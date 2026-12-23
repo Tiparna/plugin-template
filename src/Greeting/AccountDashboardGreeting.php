@@ -53,7 +53,7 @@ final class AccountDashboardGreeting implements ComponentInterface {
 	/**
 	 * Returns the greeting's default message in the visitor's language, which shows wherever the stored message is empty.
 	 *
-	 * The default is never stored, so that saving the settings does not fix one language for every customer. Callers read it from init on, because WordPress flags translations loaded earlier.
+	 * Callers read it from init on, because WordPress flags translations loaded earlier.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -67,7 +67,7 @@ final class AccountDashboardGreeting implements ComponentInterface {
 	/**
 	 * Returns whether a customer sees the greeting on their account dashboard.
 	 *
-	 * It answers no until the plugin has booted, while the greeting's gate is closed, or where the id names no user, before any listener is asked, so a listener cannot turn on a greeting the site has switched off. Callers ask from wp_loaded on, since WooCommerce registers its order types and statuses on init.
+	 * It answers no until the plugin has booted, while the greeting's gate is closed, or where the id names no user, before any listener is asked, so a listener cannot turn on a greeting the site has switched off.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0

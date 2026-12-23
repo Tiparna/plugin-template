@@ -6,6 +6,7 @@ Install the dependencies on the PHP, Node and npm versions the README lists, the
 
 ```sh
 npm run setup
+npx playwright install chromium
 npm run quality-check:all
 composer test:integration:multisite
 composer test:integration:redis
@@ -39,7 +40,7 @@ The first release dates the `1.0.0 - unreleased` block the plugin starts with, a
 composer changelog:write -- --amend
 ```
 
-The release commit also sets the entry file's `Version:` header to that version, and `readme.txt`'s `Stable tag:` where the plugin has one, because the release refuses a tag that either differs from. It sets each `blocks/src/*/block.json`'s `version` too, which WordPress puts in the block's stylesheet URL and the Unit suite holds to the header.
+The release commit also sets the entry file's `Version:` header to that version, and `readme.txt`'s `Stable tag:` where the plugin has one, because the release refuses a tag that either differs from. A prerelease leaves the `Stable tag:` at the last stable release. The release commit sets each `blocks/src/*/block.json`'s `version` too, which WordPress puts in the block's stylesheet URL and the Unit suite holds to the header.
 
 Land the release commit on trunk and wait for its Quality and Tests runs to pass, since the release publishes only a commit whose runs passed. To rehearse, run the Release workflow on trunk from the Actions tab, which checks those runs, builds and tests the zip and publishes nothing. Then sign a tag on the commit and push it, which starts the release:
 
@@ -47,3 +48,8 @@ Land the release commit on trunk and wait for its Quality and Tests runs to pass
 git tag -s v<version> -m v<version>
 git push origin v<version>
 ```
+
+## Filing changes
+
+- Keep one concern per pull request.
+- Follow the code, documentation and commit conventions in [AGENTS.md](AGENTS.md).

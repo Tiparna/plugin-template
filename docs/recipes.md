@@ -206,7 +206,7 @@ final class SafeguardsTest extends TestCase {
 
 ## A one-time notice
 
-A one-time notice shows once, on the user's next admin screen, such as after a form post redirects. The plugin's `AdminNotices` is in `Plugin::COMPONENTS` and in the container, so a component takes it in its constructor:
+A one-time notice shows once, on the user's next admin screen, such as after a form post redirects. The plugin's `AdminNotices` is in `Plugin::COMPONENTS` and the container builds one for the whole plugin, so a component takes it in its constructor:
 
 ```php
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
@@ -302,7 +302,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 
 3. Read the setting through `Options`' typed readers, such as `Options::get_int( Options::GREETING_DAYS )`, which return the default while nothing valid is stored.
 
-4. In the release that adds the setting, append `self::add_settings( ... )` to `Migrations::get_steps()`, after the release's rename steps, so that existing sites store the new default. The Unit `MigrationsTest` then names the fingerprint to append to its `SEEDED_KEY_SETS`. Until the plugin's first release, the first step stores the default already, and the new fingerprint replaces the last one.
+4. In the release that adds the setting, append `self::add_settings( ... )` to `Migrations::get_steps()`, after the release's rename steps, so that existing sites store the new default, and append a list with the setting's name to `SEEDED_SETTINGS` in the Unit `MigrationsTest`. Until the plugin's first release, the first step stores the default already, so the name joins the last list.
 
 ## Where stored data lives
 
@@ -328,7 +328,7 @@ No setting is written through `OptionRows`, whose writes take a row out of autol
 
 A stored option's name is part of the plugin's contract, since other plugins read it with `get_option()`, so a rename ships in a major release:
 
-1. Change the key's value in `src/Options.php`; its readers, its field and `DEFAULTS` follow.
+1. Change the key's value in `src/Options.php`; its readers, its field and `DEFAULTS` follow. In the Unit `MigrationsTest`, the old name leaves its list in `SEEDED_SETTINGS`, and the release's own list names the new one.
 2. Add a plain step to `src/Migrations.php` that copies the old row over the new one and deletes the old row. The old row wins, so a value the site stored outlives a default that a seeding step, or a settings save, stored under the new name before the step ran. Append it after the steps earlier releases shipped, which keep their places, and before the release's own batched steps and its `self::add_settings( ... )`, which the changed keys call for, as [A setting](#a-setting) says:
 
 ```php
@@ -351,6 +351,7 @@ A stored option's name is part of the plugin's contract, since other plugins rea
 		if ( get_option( 'tiparna_tpl_record_limit' ) !== $stored && ! update_option( 'tiparna_tpl_record_limit', $stored, true ) ) {
 			throw new \RuntimeException( 'The option tiparna_tpl_record_limit could not be stored.' );
 		}
+
 		if ( ! delete_option( 'tiparna_tpl_max_records' ) ) {
 			throw new \RuntimeException( 'The option tiparna_tpl_max_records could not be deleted.' );
 		}
@@ -799,8 +800,7 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 	 * @return  string[]
 	 */
 	public function add_settings_link( array $links ): array {
-		\array_unshift( $links, \sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . Plugin::PREFIX ) ), esc_html__( 'Settings', 'tiparna-plugin-template' ) ) );
-		return $links;
+		return array( 'settings' => \sprintf( '<a href="%s" aria-label="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . Plugin::PREFIX ) ), esc_attr__( 'View settings', 'tiparna-plugin-template' ), esc_html__( 'Settings', 'tiparna-plugin-template' ) ) ) + $links;
 	}
 
 	// endregion
@@ -843,10 +843,11 @@ WooCommerce stores each field in its own option under its id, flat rather than i
 	 * @return  list<string>
 	 */
 	public static function get_list( string $key ): array {
-		$default = self::get_default( $key );
+		$default = self::DEFAULTS[ $key ] ?? null;
 		$stored  = get_option( $key, $default );
 		$stored  = \is_array( $stored ) ? $stored : $default;
-		return \is_array( $stored ) ? \array_values( \array_filter( $stored, \is_string( ... ) ) ) : array();
+
+		return \is_array( $stored ) ? \array_values( \array_filter( $stored, 'is_string' ) ) : array();
 	}
 ```
 
@@ -854,7 +855,7 @@ WooCommerce's save drops a multiselect key of `'0'` or `''`, so each key stays t
 
 ## Recurring jobs
 
-A recurring job runs a hook at an interval through the plugin's scheduler, which uses Action Scheduler where it is loaded and WP-Cron otherwise. Either can run an invocation twice or skip one, so the job's callback leaves its data consistent after a duplicate or a missed run.
+A recurring job runs a hook at an interval through the plugin's scheduler, which uses Action Scheduler where a supported version is loaded and WP-Cron otherwise. Either can run an invocation twice or skip one, so the job's callback leaves its data consistent after a duplicate or a missed run.
 
 Add the job as a component, `src/Pruning.php`, and list it in `Plugin::COMPONENTS`. It ensures the schedule on `wp_loaded` at most once an hour, behind a transient that lives an hour, and again when Action Scheduler asks every day. Setting the transient first narrows the window in which two requests both ensure it, and `ensure_recurring()` repairs a duplicate chain on its next pass:
 
@@ -1034,7 +1035,7 @@ import { store } from '@wordpress/interactivity';
 store( 'tiparna-plugin-template/example-notice', {} );
 ```
 
-Declare the module's import, which today arrives only through `@wordpress/block-editor`:
+Declare the module's import, which the plugin otherwise gets only as a transitive dependency:
 
 ```sh
 npm install --save-dev @wordpress/interactivity
@@ -1051,13 +1052,7 @@ The build writes `view.js` with a `view.asset.php` whose `type` is `module`, and
 
 ## A decision another plugin asks about
 
-Other plugins integrate only through the plugin's global functions, its models in `models/`, its hooks and WordPress's and WooCommerce's APIs on the names AGENTS.md's Contract section lists, never through `src/` or `Safeguards.php`. A function, model method or hook enters that surface without a named caller when its signature holds only scalars, WordPress and WooCommerce types and the plugin's models, and when it:
-
-- exposes a noun or verb the plugin's screens give an admin, a decision the plugin makes, an event when it changes its data, or the inverse of an operation it exposes;
-- guards what the literal's direct use would skip, such as a lock, a per-site key, a list's read-modify-write or paired keys;
-- runs the implementation the plugin's own code runs, an exception taking the owner's ruling.
-
-The surface keeps one model per noun, a new capability of a concept being a method on its model; puts an open set of interchangeable behaviours behind one interface, as [An extensible concept](#an-extensible-concept) shows; gives a setting no reader, exposing the decision it feeds instead; fires an action for each change to the plugin's data, as [An action after a change](#an-action-after-a-change) shows; and admits nothing lock-bound or php-scoper-typed.
+AGENTS.md's convention 1 says what may enter the plugin's public surface and in what shape. [An extensible concept](#an-extensible-concept) and [An action after a change](#an-action-after-a-change) show two of those shapes.
 
 A decision is the usual first entry. `includes/greeting.php` declares `tiparna_tpl_should_show_greeting()`, a one-line delegate to `AccountDashboardGreeting::should_show()`, which the greeting's render also calls:
 
@@ -1115,7 +1110,7 @@ Each change the plugin makes to its data fires an action, so other plugins react
 
 ## An extensible concept
 
-Where the plugin decides through an open set of interchangeable behaviours, such as the rules that unlock a payment method, each behaviour is an instance of one global interface, registered and looked up through exactly three `@api` functions, so a new behaviour adds no function. The template ships no such set. For export formats a site chooses from:
+Where the plugin decides through an open set of interchangeable behaviors, such as the rules that unlock a payment method, each behavior is an instance of one global interface, registered and looked up through exactly three `@api` functions, so a new behavior adds no function. The template ships no such set. For export formats a site chooses from:
 
 1. Declare the interface in `models/`, which Composer's classmap loads, and tag it `@api`:
 
@@ -1342,7 +1337,16 @@ vendor/bin/pronamic-changelog-md-to-wordpress-plugin-readme-txt
           fail-on: error
 ```
 
-5. In `.github/workflows/release.yml`, pass `wp-org: true` to the reusable release. A tag then also deploys the zip and the `.wordpress-org/` assets to the directory's SVN from the `wp-org-release` environment: create it, store `SVN_USERNAME` and `SVN_PASSWORD` there and only there, and protect it with required reviewers.
+5. In `.github/workflows/release.yml`, pass `wp-org: true` to the reusable release, and both SVN secrets by name, since a called workflow sees only the secrets its caller passes:
+
+```yaml
+      wp-org: true
+    secrets:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+```
+
+A stable version's tag then also deploys the zip and the `.wordpress-org/` assets to the directory's SVN from the `wp-org-release` environment. Create it, store `SVN_USERNAME` and `SVN_PASSWORD` there and only there, limit its deployments to `v*` tags and require a reviewer.
 
 The wordpress.org build runs Plugin Check's full set but for the checks `exclude-checks` names; Plugin Check's `prefixing` and `direct_file_access` stop at PHP 8.4 syntax such as `protected(set)`, which wordpress.org's own scan may meet too. The bundled updater ships inert under `vendor-prefixed/`, which wordpress.org's reviewers may still ask to remove.
 
@@ -1410,8 +1414,8 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunn
 
 	public function __construct() {
 		$this->identity  = new PluginIdentity( TIPARNA_TPL_FILE, self::SLUG, self::PREFIX );
-		$this->logger    = new ErrorLogLogger( $this->identity, \defined( 'TIPARNA_TPL_DEBUG' ) && true === \constant( 'TIPARNA_TPL_DEBUG' ) ? 'debug' : null );
-		$this->scheduler = new Scheduler( $this->identity );
+		$this->logger    = new ErrorLogLogger( $this->identity, \defined( 'TIPARNA_TPL_DEBUG' ) && \filter_var( \constant( 'TIPARNA_TPL_DEBUG' ), \FILTER_VALIDATE_BOOL ) ? 'debug' : null );
+		$this->scheduler = new Scheduler( $this->identity, $this->logger );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
 
@@ -1430,8 +1434,9 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunn
 		$this->migrations = new MigrationRunner( $this->identity, Migrations::get_steps(), $this->logger, $this->scheduler );
 		$this->migrations->register_hooks();
 
-		$this->kernel = new PluginKernel( new ContainerBuilder()->addDefinitions( $this->get_definitions( $this->identity, $this->logger, $this->scheduler ) )->build() );
+		$this->kernel = new PluginKernel( new Container( $this->get_definitions() ) );
 		$this->kernel->boot( self::COMPONENTS );
+
 		return true;
 	}
 ```
@@ -1458,7 +1463,7 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunn
 			),
 ```
 
-8. In `src/Options.php`, delete the greeting's three keys with their defaults, and add the settings page's limit with its default. `src/Migrations.php` stays as it is, since its first step stores every default in `DEFAULTS`. In `tests/Unit/MigrationsTest.php`, the fingerprint in `SEEDED_KEY_SETS` becomes the one the suite's failure names, since no release has stored the old keys.
+8. In `src/Options.php`, delete the greeting's three keys with their defaults, and add the settings page's limit with its default. `src/Migrations.php` stays as it is, since its first step stores every default in `DEFAULTS`. In `tests/Unit/MigrationsTest.php`, the list in `SEEDED_SETTINGS` names the options that are left and the limit, since no release has stored the old keys.
 
 9. In `uninstall.php`, delete the `MetaTypes` import and `$tiparna_tpl_meta_types`, so the engine runs without WooCommerce's meta types:
 
@@ -1491,4 +1496,4 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunn
 - `SettingsTest` covers `SettingsPage` in place of `Settings` and builds `new OptionsPage( $identity, Plugin::PREFIX, new SettingsPage( $identity ) )` over `new PluginIdentity( TIPARNA_TPL_FILE, Plugin::SLUG, Plugin::PREFIX )` and renders it through `render_page()`, which first needs `wp-admin/includes/template.php`. It saves as `options.php` does: with `$GLOBALS['pagenow']` set to `options.php` and `$_REQUEST['option_page']` to `tiparna_tpl_general`, it calls `register_settings()`, then `update_option()` for each of the tab's options, with null for one the form did not post. `tearDownAfterClass()` removes each field's `pre_update_option_` filter and the group's `option_page_capability_` filter, and unregisters each setting.
 - `tests/EndToEnd/settings.spec.ts` drives the page's limit field at `options-general.php?page=tiparna_tpl` with the same keyboard checks, scoping axe to `form[action="options.php"]`, and expects WordPress's "Settings saved." after each save.
 
-12. Update `AGENTS.md`, `README.md` and `docs/ARCHITECTURE.md` wherever they name WooCommerce, the greeting, the settings tab or the order-tables declaration.
+12. Update `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` and `tests/README.md` wherever they name WooCommerce, the greeting, the settings tab or the order-tables declaration.

@@ -15,20 +15,20 @@ permissions:
 jobs:
   lint-php:
     name: Lint PHP
-    uses: tiparna/configs/.github/workflows/reusable-php-lint.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-php-lint.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
       php-version: '8.5'
       scripts: '["lint:php:phpcs", "lint:php:phpcs:tests", "lint:php:phpstan", "changelog:validate"]'
 
   lint-scripts-styles:
     name: Lint scripts and styles
-    uses: tiparna/configs/.github/workflows/reusable-scripts-styles-lint.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-scripts-styles-lint.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
       scripts: '["lint:scripts", "lint:styles", "lint:types"]'
 
   block-json:
     name: block.json schema
-    uses: tiparna/configs/.github/workflows/reusable-block-json-check.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-block-json-check.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
 
   slug:
     name: Plugin slug
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # GitHub refuses a GITHUB_TOKEN push that changes a workflow, so the fill-in leaves workflows alone and they read the slug the plugin declares.
+      # The fill-in edits no workflow, so the slug comes from composer.json.
       - name: Read the slug from composer.json
         id: slug
         run: |
@@ -54,7 +54,7 @@ jobs:
   php-syntax:
     name: PHP syntax
     needs: slug
-    uses: tiparna/configs/.github/workflows/reusable-php-syntax-check.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-php-syntax-check.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
       php-versions: '["7.4"]'
       paths: ${{ format('["{0}.php", "uninstall.php"]', needs.slug.outputs.slug) }}
@@ -78,6 +78,12 @@ jobs:
         with:
           node-version-file: package.json
           cache: 'npm'
+      # Node can bundle an older npm than the project requires, so npm installs from the lock that the configs package ships.
+      - name: Install npm
+        run: |
+          composer install --no-scripts --no-plugins --no-interaction
+          npm ci --prefix vendor/tiparna/configs/node/npm --engine-strict --ignore-scripts --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/vendor/tiparna/configs/node/npm/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Check the scripts with ShellCheck
         run: shellcheck .github/scripts/*.sh
       - name: Fill in the scaffold

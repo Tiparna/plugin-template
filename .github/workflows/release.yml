@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # GitHub refuses a GITHUB_TOKEN push that changes a workflow, so the fill-in leaves workflows alone and they read the slug the plugin declares.
+      # The fill-in edits no workflow, so the slug comes from composer.json.
       - name: Read the slug from composer.json
         id: slug
         run: |
@@ -44,7 +44,7 @@ jobs:
       attestations: write
       contents: write
       id-token: write
-    uses: tiparna/configs/.github/workflows/reusable-release.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-release.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
       project-path: '.'
       plugin-slug: ${{ needs.slug.outputs.slug }}

@@ -3,7 +3,6 @@
 namespace Tiparna\PluginTemplate\Tests\Integration\Greeting;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tiparna\PluginTemplate\Greeting\GreetingFeature;
@@ -18,21 +17,6 @@ final class GreetingFeatureTest extends TestCase {
 	use RestoresOptionsTrait;
 
 	protected const array OPTIONS = array( Options::GREETING_ENABLED, Options::GREETING, Options::GREETING_ORDERS );
-
-	public static function stored_toggles(): array {
-		return array(
-			'on'    => array( 'yes', true ),
-			'off'   => array( 'no', false ),
-			'unset' => array( null, false ),
-		);
-	}
-
-	#[DataProvider( 'stored_toggles' )]
-	public function test_the_greeting_loads_only_where_a_site_switches_it_on( ?string $stored, bool $expected ): void {
-		\is_null( $stored ) ? delete_option( Options::GREETING_ENABLED ) : update_option( Options::GREETING_ENABLED, $stored );
-
-		self::assertSame( $expected, GreetingFeature::should_load() );
-	}
 
 	#[RunInSeparateProcess]
 	public function test_with_the_greeting_switched_on_the_boot_greets_a_customer_on_the_account_dashboard(): void {

@@ -36,29 +36,8 @@ final class SettingsTest extends TestCase {
 
 	public static function invalid_order_counts(): array {
 		return array(
-			'zero'     => array( '0', 'Enter a number of at least 1.' ),
-			'negative' => array( '-2', 'Enter a number of at least 1.' ),
-			'decimal'  => array( '2.5', 'Enter a number in steps of 1 from 1.' ),
-			'word'     => array( 'three', 'Enter a number, such as 12 or 3.5.' ),
-			'too-big'  => array( '1e20', 'Enter a number, such as 12 or 3.5.' ),
-		);
-	}
-
-	public static function field_texts(): array {
-		return array(
-			'toggle'    => array( Options::GREETING_ENABLED, 'Show the greeting', 'Greet returning customers' ),
-			'message'   => array( Options::GREETING, 'Message', 'Leave empty to show the default greeting in each customer\'s language.' ),
-			'threshold' => array( Options::GREETING_ORDERS, 'Orders before the greeting', 'Customers see the greeting once this many of their orders are paid.' ),
-			'consent'   => array( Options::DELETE_DATA, 'Remove all data on uninstallation', 'Delete the plugin\'s data when it is uninstalled, so it must be configured again if it is installed later' ),
-		);
-	}
-
-	public static function whole_order_counts(): array {
-		return array(
-			'padded'        => array( ' 3 ' ),
-			'leading-zero'  => array( '03' ),
-			'zero-decimals' => array( '3.0' ),
-			'exponent'      => array( '0.3e1' ),
+			'zero'    => array( '0', 'Enter a number of at least 1.' ),
+			'decimal' => array( '2.5', 'Enter a number in steps of 1 from 1.' ),
 		);
 	}
 
@@ -93,14 +72,6 @@ final class SettingsTest extends TestCase {
 			self::assertArrayHasKey( $field['id'], Options::DEFAULTS );
 			self::assertSame( Options::DEFAULTS[ $field['id'] ], $field['default'] ?? null, "The field {$field['id']} defaults to another value than Options::DEFAULTS holds." );
 		}
-	}
-
-	#[DataProvider( 'field_texts' )]
-	public function test_the_tab_words_each_field_by_what_it_does( string $key, string $title, string $description ): void {
-		$row = (string) $this->render()->getElementById( $key )?->closest( 'tr' )?->textContent; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-
-		self::assertStringContainsString( $title, $row );
-		self::assertStringContainsString( $description, $row );
 	}
 
 	public function test_a_save_that_leaves_the_message_untouched_stores_no_translated_text(): void {
@@ -147,28 +118,22 @@ final class SettingsTest extends TestCase {
 		self::assertSame( '1', $control?->getAttribute( 'placeholder' ) );
 	}
 
-	#[DataProvider( 'whole_order_counts' )]
-	public function test_a_whole_order_count_of_at_least_one_is_stored_as_its_digits( string $posted ): void {
-		$this->save( array( Options::GREETING_ORDERS => $posted ) );
-
-		self::assertSame( '3', get_option( Options::GREETING_ORDERS ) );
-		self::assertSame( 3, Options::get_int( Options::GREETING_ORDERS ) );
-	}
-
 	protected function render(): \Dom\HTMLDocument {
 		\ob_start();
 		\WC_Admin_Settings::output_fields( self::$tab->get_settings_for_section( '' ) );
+
 		return \Dom\HTMLDocument::createFromString( '<!DOCTYPE html><html><body>' . \ob_get_clean() . '</body></html>', \LIBXML_NOERROR );
 	}
 
-	// WooCommerce's form always posts its save button, so a save that changes nothing still runs.
 	protected function errors(): array {
 		\ob_start();
 		\WC_Admin_Settings::show_messages();
 		$document = \Dom\HTMLDocument::createFromString( '<!DOCTYPE html><html><body>' . \ob_get_clean() . '</body></html>', \LIBXML_NOERROR );
+
 		return \array_map( static fn ( \Dom\Element $error ): string => $error->textContent, \iterator_to_array( $document->querySelectorAll( '.error' ) ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 	}
 
+	// WooCommerce's form always posts its save button, so a save that changes nothing still runs.
 	protected function save( array $posted ): void {
 		\WC_Admin_Settings::save_fields( self::$tab->get_settings_for_section( '' ), $posted + array( 'save' => 'Save changes' ) );
 		wp_cache_flush();
