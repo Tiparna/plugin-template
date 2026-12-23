@@ -16,6 +16,7 @@ const tabTo = async ( page: Page, target: Locator ): Promise< void > => {
 			return;
 		}
 	}
+
 	throw new Error( 'Tab never reached the element.' );
 };
 

@@ -351,6 +351,7 @@ A stored option's name is part of the plugin's contract, since other plugins rea
 		if ( get_option( 'tiparna_tpl_record_limit' ) !== $stored && ! update_option( 'tiparna_tpl_record_limit', $stored, true ) ) {
 			throw new \RuntimeException( 'The option tiparna_tpl_record_limit could not be stored.' );
 		}
+
 		if ( ! delete_option( 'tiparna_tpl_max_records' ) ) {
 			throw new \RuntimeException( 'The option tiparna_tpl_max_records could not be deleted.' );
 		}

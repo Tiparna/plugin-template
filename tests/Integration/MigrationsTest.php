@@ -33,6 +33,7 @@ final class MigrationsTest extends TestCase {
 		foreach ( self::OPTIONS as $key ) {
 			delete_option( $key );
 		}
+
 		update_option( self::REVISION, 0 );
 
 		tiparna_tpl_plugin()->migrations?->run();
