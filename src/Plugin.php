@@ -2,10 +2,9 @@
 
 namespace Tiparna\PluginTemplate;
 
-use Tiparna\PluginTemplate\Scoped\DI\ContainerBuilder;
+use Tiparna\PluginTemplate\Scoped\DI\Container;
 use Tiparna\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Asset\Assets;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginBoot;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
@@ -205,31 +204,26 @@ final class Plugin {
 		$this->migrations = new MigrationRunner( $this->identity, Migrations::get_steps(), $this->logger, $this->scheduler );
 		$this->migrations->register_hooks();
 
-		$this->kernel = new PluginKernel( new ContainerBuilder()->addDefinitions( $this->get_definitions( $this->identity, $this->logger, $this->scheduler ) )->build() );
+		$this->kernel = new PluginKernel( new Container( $this->get_definitions() ) );
 		$this->kernel->boot( self::COMPONENTS );
+
 		return true;
 	}
 
 	/**
-	 * Returns the container's definitions of the services the root builds, which the kernel's components share.
+	 * Returns the services that the container cannot create itself, keyed by the type its components take.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @param   PluginIdentity     $identity  The plugin's identity.
-	 * @param   PsrLoggerInterface $logger    The plugin's logger.
-	 * @param   Scheduler          $scheduler The plugin's scheduler.
-	 *
-	 * @return  array<string, \Closure(): object>
+	 * @return  array<class-string, object>
 	 */
-	protected function get_definitions( PluginIdentity $identity, PsrLoggerInterface $logger, Scheduler $scheduler ): array {
+	protected function get_definitions(): array {
 		return array(
-			PluginIdentity::class     => static fn (): PluginIdentity => $identity,
-			PsrLoggerInterface::class => static fn (): PsrLoggerInterface => $logger,
-			Scheduler::class          => static fn (): Scheduler => $scheduler,
-			SchedulerInterface::class => static fn (): Scheduler => $scheduler,
-			AdminNotices::class       => static fn (): AdminNotices => new AdminNotices( $identity, $logger ),
-			Assets::class             => static fn (): Assets => new Assets( $identity ),
+			PluginIdentity::class     => $this->identity,
+			PsrLoggerInterface::class => $this->logger,
+			Scheduler::class          => $this->scheduler,
+			SchedulerInterface::class => $this->scheduler,
 		);
 	}
 
