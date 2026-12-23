@@ -58,6 +58,7 @@ final class UninstallTest extends TestCase {
 			wp_cache_flush();
 
 			self::assertFalse( get_option( Options::DELETE_DATA ) );
+			self::assertFalse( get_option( self::REVISION ) );
 			self::assertFalse( get_option( "{$prefix}notices" ) );
 			self::assertFalse( get_network_option( null, "{$prefix}network_notices" ) );
 			self::assertFalse( get_transient( "{$prefix}boot_failure_seeded" ) );
@@ -78,8 +79,6 @@ final class UninstallTest extends TestCase {
 		} finally {
 			self::restore_a_new_sites_data();
 		}
-
-		self::assertSame( 'no', get_option( Options::DELETE_DATA ) );
 	}
 
 	#[RunInSeparateProcess]
@@ -115,15 +114,15 @@ final class UninstallTest extends TestCase {
 			self::assertSame( 'yes', get_option( Options::DELETE_DATA ) );
 		} finally {
 			remove_all_filters( 'query' );
-			delete_option( Options::DELETE_DATA );
-			delete_option( self::REVISION );
 			self::restore_a_new_sites_data();
 		}
 	}
 
-	// The other tests share the database, so the runner stores again what a new site starts with.
+	// The other tests share the database, so the runner stores again what a new site starts with, also after an uninstall that failed and kept the consent and the revision.
 	protected static function restore_a_new_sites_data(): void {
 		wp_cache_flush();
+		delete_option( Options::DELETE_DATA );
+		delete_option( self::REVISION );
 		tiparna_tpl_plugin()->migrations?->run();
 	}
 }
