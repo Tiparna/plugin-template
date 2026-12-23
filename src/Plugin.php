@@ -152,7 +152,7 @@ final class Plugin {
 	public function __construct() {
 		$this->identity  = new PluginIdentity( TIPARNA_TPL_FILE, self::SLUG, self::PREFIX );
 		$this->logger    = new WooCommerceLogger( $this->identity, \defined( 'TIPARNA_TPL_DEBUG' ) && true === \constant( 'TIPARNA_TPL_DEBUG' ) ? 'debug' : null );
-		$this->scheduler = new Scheduler( $this->identity );
+		$this->scheduler = new Scheduler( $this->identity, $this->logger );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
 

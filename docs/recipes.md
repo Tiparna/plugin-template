@@ -1411,7 +1411,7 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunn
 	public function __construct() {
 		$this->identity  = new PluginIdentity( TIPARNA_TPL_FILE, self::SLUG, self::PREFIX );
 		$this->logger    = new ErrorLogLogger( $this->identity, \defined( 'TIPARNA_TPL_DEBUG' ) && true === \constant( 'TIPARNA_TPL_DEBUG' ) ? 'debug' : null );
-		$this->scheduler = new Scheduler( $this->identity );
+		$this->scheduler = new Scheduler( $this->identity, $this->logger );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
 
