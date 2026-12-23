@@ -20,7 +20,7 @@ final class PluginBootTest extends TestCase {
 		$plugin = tiparna_tpl_plugin();
 
 		self::assertSame( 'succeeded', $plugin->boundary->status );
-		self::assertSame( GreetingFeature::should_load() ? array() : array( GreetingFeature::class ), $plugin->kernel?->skipped );
+		self::assertSame( array( GreetingFeature::class ), $plugin->kernel?->skipped );
 	}
 
 	public function test_the_entry_loads_every_include_but_those_whose_names_start_with_an_underscore(): void {
