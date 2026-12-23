@@ -181,21 +181,7 @@ final class Plugin {
 	 * @return  void
 	 */
 	public function deactivate(): void {
-		foreach ( array( 'cron_hooks', 'as_hooks' ) as $kind ) {
-			foreach ( self::FOOTPRINT[ $kind ] ?? array() as $hook ) {
-				$unscheduled = $this->scheduler->unschedule_hook( $hook );
-				if ( true !== $unscheduled ) {
-					$this->logger->warning(
-						'Could not unschedule {hook} on deactivation: {error}',
-						array(
-							'hook'      => $hook,
-							'error'     => $unscheduled->get_error_message(),
-							'exception' => $unscheduled->get_error_data(),
-						)
-					);
-				}
-			}
-		}
+		$this->scheduler->unschedule_footprint( self::FOOTPRINT );
 	}
 
 	// endregion
