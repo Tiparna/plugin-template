@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@wordpress/e2e-test-utils-playwright';
 import type { Locator, Page } from '@playwright/test';
-import { cli } from './cli';
+import { cli, keepOptions } from './cli';
 
 const SAVED = 'Your settings have been saved.';
 
@@ -29,12 +29,20 @@ const typeAndSave = async ( page: Page, value: string ): Promise< void > => {
 };
 
 test.describe( 'Settings tab', () => {
+	let restoreOptions: () => void;
+
+	test.beforeAll( () => {
+		restoreOptions = keepOptions( { tiparna_tpl_greeting_orders: '1' } );
+	} );
+
 	test.beforeEach( async ( { admin } ) => {
 		await admin.visitAdminPage(
 			'admin.php',
 			'page=wc-settings&tab=tiparna_tpl'
 		);
 	} );
+
+	test.afterAll( () => restoreOptions() );
 
 	test( 'has no accessibility violations in its form', async ( { page } ) => {
 		const results = await new AxeBuilder( { page } )
@@ -70,10 +78,5 @@ test.describe( 'Settings tab', () => {
 			.include( '#mainform' )
 			.analyze();
 		expect( emptied.violations ).toEqual( [] );
-
-		await threshold.focus();
-		await typeAndSave( page, '1' );
-		await expect( page.getByText( SAVED ) ).toBeVisible();
-		await expect( threshold ).toHaveValue( '1' );
 	} );
 } );
