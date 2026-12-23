@@ -799,8 +799,7 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 	 * @return  string[]
 	 */
 	public function add_settings_link( array $links ): array {
-		\array_unshift( $links, \sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . Plugin::PREFIX ) ), esc_html__( 'Settings', 'tiparna-plugin-template' ) ) );
-		return $links;
+		return array( 'settings' => \sprintf( '<a href="%s" aria-label="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . Plugin::PREFIX ) ), esc_attr__( 'View settings', 'tiparna-plugin-template' ), esc_html__( 'Settings', 'tiparna-plugin-template' ) ) ) + $links;
 	}
 
 	// endregion
@@ -847,7 +846,7 @@ WooCommerce stores each field in its own option under its id, flat rather than i
 		$stored  = get_option( $key, $default );
 		$stored  = \is_array( $stored ) ? $stored : $default;
 
-		return \is_array( $stored ) ? \array_values( \array_filter( $stored, \is_string( ... ) ) ) : array();
+		return \is_array( $stored ) ? \array_values( \array_filter( $stored, 'is_string' ) ) : array();
 	}
 ```
 
@@ -1035,7 +1034,7 @@ import { store } from '@wordpress/interactivity';
 store( 'tiparna-plugin-template/example-notice', {} );
 ```
 
-Declare the module's import, which today arrives only through `@wordpress/block-editor`:
+Declare the module's import, which the plugin otherwise gets only as a transitive dependency:
 
 ```sh
 npm install --save-dev @wordpress/interactivity
@@ -1052,13 +1051,7 @@ The build writes `view.js` with a `view.asset.php` whose `type` is `module`, and
 
 ## A decision another plugin asks about
 
-Other plugins integrate only through the plugin's global functions, its models in `models/`, its hooks and WordPress's and WooCommerce's APIs on the names AGENTS.md's Contract section lists, never through `src/` or `Safeguards.php`. A function, model method or hook enters that surface without a named caller when its signature holds only scalars, WordPress and WooCommerce types and the plugin's models, and when it:
-
-- exposes a noun or verb the plugin's screens give an admin, a decision the plugin makes, an event when it changes its data, or the inverse of an operation it exposes;
-- guards what the literal's direct use would skip, such as a lock, a per-site key, a list's read-modify-write or paired keys;
-- runs the implementation the plugin's own code runs, an exception taking the owner's ruling.
-
-The surface keeps one model per noun, a new capability of a concept being a method on its model; puts an open set of interchangeable behaviours behind one interface, as [An extensible concept](#an-extensible-concept) shows; gives a setting no reader, exposing the decision it feeds instead; fires an action for each change to the plugin's data, as [An action after a change](#an-action-after-a-change) shows; and admits nothing lock-bound or php-scoper-typed.
+AGENTS.md's convention 1 says what may enter the plugin's public surface and in what shape. [An extensible concept](#an-extensible-concept) and [An action after a change](#an-action-after-a-change) show two of those shapes.
 
 A decision is the usual first entry. `includes/greeting.php` declares `tiparna_tpl_should_show_greeting()`, a one-line delegate to `AccountDashboardGreeting::should_show()`, which the greeting's render also calls:
 
@@ -1116,7 +1109,7 @@ Each change the plugin makes to its data fires an action, so other plugins react
 
 ## An extensible concept
 
-Where the plugin decides through an open set of interchangeable behaviours, such as the rules that unlock a payment method, each behaviour is an instance of one global interface, registered and looked up through exactly three `@api` functions, so a new behaviour adds no function. The template ships no such set. For export formats a site chooses from:
+Where the plugin decides through an open set of interchangeable behaviors, such as the rules that unlock a payment method, each behavior is an instance of one global interface, registered and looked up through exactly three `@api` functions, so a new behavior adds no function. The template ships no such set. For export formats a site chooses from:
 
 1. Declare the interface in `models/`, which Composer's classmap loads, and tag it `@api`:
 
@@ -1343,7 +1336,16 @@ vendor/bin/pronamic-changelog-md-to-wordpress-plugin-readme-txt
           fail-on: error
 ```
 
-5. In `.github/workflows/release.yml`, pass `wp-org: true` to the reusable release. A tag then also deploys the zip and the `.wordpress-org/` assets to the directory's SVN from the `wp-org-release` environment: create it, store `SVN_USERNAME` and `SVN_PASSWORD` there and only there, and protect it with required reviewers.
+5. In `.github/workflows/release.yml`, pass `wp-org: true` to the reusable release, and both SVN secrets by name, since a called workflow sees only the secrets its caller passes:
+
+```yaml
+      wp-org: true
+    secrets:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+```
+
+A tag then also deploys the zip and the `.wordpress-org/` assets to the directory's SVN from the `wp-org-release` environment. Create it, store `SVN_USERNAME` and `SVN_PASSWORD` there and only there, limit its deployments to `v*` tags and require a reviewer.
 
 The wordpress.org build runs Plugin Check's full set but for the checks `exclude-checks` names; Plugin Check's `prefixing` and `direct_file_access` stop at PHP 8.4 syntax such as `protected(set)`, which wordpress.org's own scan may meet too. The bundled updater ships inert under `vendor-prefixed/`, which wordpress.org's reviewers may still ask to remove.
 
@@ -1493,4 +1495,4 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunn
 - `SettingsTest` covers `SettingsPage` in place of `Settings` and builds `new OptionsPage( $identity, Plugin::PREFIX, new SettingsPage( $identity ) )` over `new PluginIdentity( TIPARNA_TPL_FILE, Plugin::SLUG, Plugin::PREFIX )` and renders it through `render_page()`, which first needs `wp-admin/includes/template.php`. It saves as `options.php` does: with `$GLOBALS['pagenow']` set to `options.php` and `$_REQUEST['option_page']` to `tiparna_tpl_general`, it calls `register_settings()`, then `update_option()` for each of the tab's options, with null for one the form did not post. `tearDownAfterClass()` removes each field's `pre_update_option_` filter and the group's `option_page_capability_` filter, and unregisters each setting.
 - `tests/EndToEnd/settings.spec.ts` drives the page's limit field at `options-general.php?page=tiparna_tpl` with the same keyboard checks, scoping axe to `form[action="options.php"]`, and expects WordPress's "Settings saved." after each save.
 
-12. Update `AGENTS.md`, `README.md` and `docs/ARCHITECTURE.md` wherever they name WooCommerce, the greeting, the settings tab or the order-tables declaration.
+12. Update `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` and `tests/README.md` wherever they name WooCommerce, the greeting, the settings tab or the order-tables declaration.
