@@ -129,6 +129,7 @@ final class Options {
 	public static function get_string( string $key ): string {
 		$default = self::DEFAULTS[ $key ] ?? null;
 		$stored  = get_option( $key, $default );
+
 		return \is_string( $stored ) ? $stored : ( \is_string( $default ) ? $default : '' );
 	}
 
