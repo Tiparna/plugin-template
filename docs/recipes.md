@@ -302,7 +302,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 
 3. Read the setting through `Options`' typed readers, such as `Options::get_int( Options::GREETING_DAYS )`, which return the default while nothing valid is stored.
 
-4. In the release that adds the setting, append `self::add_settings( ... )` to `Migrations::get_steps()`, after the release's rename steps, so that existing sites store the new default. The Unit `MigrationsTest` then names the fingerprint to append to its `SEEDED_KEY_SETS`. Until the plugin's first release, the first step stores the default already, and the new fingerprint replaces the last one.
+4. In the release that adds the setting, append `self::add_settings( ... )` to `Migrations::get_steps()`, after the release's rename steps, so that existing sites store the new default, and append a list with the setting's name to `SEEDED_SETTINGS` in the Unit `MigrationsTest`. Until the plugin's first release, the first step stores the default already, so the name joins the last list.
 
 ## Where stored data lives
 
@@ -328,7 +328,7 @@ No setting is written through `OptionRows`, whose writes take a row out of autol
 
 A stored option's name is part of the plugin's contract, since other plugins read it with `get_option()`, so a rename ships in a major release:
 
-1. Change the key's value in `src/Options.php`; its readers, its field and `DEFAULTS` follow.
+1. Change the key's value in `src/Options.php`; its readers, its field and `DEFAULTS` follow. In the Unit `MigrationsTest`, the old name leaves its list in `SEEDED_SETTINGS`, and the release's own list names the new one.
 2. Add a plain step to `src/Migrations.php` that copies the old row over the new one and deletes the old row. The old row wins, so a value the site stored outlives a default that a seeding step, or a settings save, stored under the new name before the step ran. Append it after the steps earlier releases shipped, which keep their places, and before the release's own batched steps and its `self::add_settings( ... )`, which the changed keys call for, as [A setting](#a-setting) says:
 
 ```php
@@ -1459,7 +1459,7 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunn
 			),
 ```
 
-8. In `src/Options.php`, delete the greeting's three keys with their defaults, and add the settings page's limit with its default. `src/Migrations.php` stays as it is, since its first step stores every default in `DEFAULTS`. In `tests/Unit/MigrationsTest.php`, the fingerprint in `SEEDED_KEY_SETS` becomes the one the suite's failure names, since no release has stored the old keys.
+8. In `src/Options.php`, delete the greeting's three keys with their defaults, and add the settings page's limit with its default. `src/Migrations.php` stays as it is, since its first step stores every default in `DEFAULTS`. In `tests/Unit/MigrationsTest.php`, the list in `SEEDED_SETTINGS` names the options that are left and the limit, since no release has stored the old keys.
 
 9. In `uninstall.php`, delete the `MetaTypes` import and `$tiparna_tpl_meta_types`, so the engine runs without WooCommerce's meta types:
 
