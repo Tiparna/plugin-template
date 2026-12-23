@@ -29,7 +29,7 @@ final class UninstallTest extends TestCase {
 		$source = (string) \file_get_contents( TIPARNA_TPL_FILE );
 		\file_put_contents( TIPARNA_TPL_FILE, (string) \preg_replace( '/^(\s*\*\s*Requires PHP:\s*).*$/m', '${1}99.0', $source ) );
 		$log = (string) \tempnam( \sys_get_temp_dir(), \str_replace( '_', '-', Plugin::PREFIX ) . '-uninstall-' );
-		\ini_set( 'error_log', $log ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- The child process's stderr would fail the test.
+		\ini_set( 'error_log', $log ); // The child process's stderr would fail the test.
 
 		try {
 			include \dirname( TIPARNA_TPL_FILE ) . '/uninstall.php';
@@ -53,29 +53,32 @@ final class UninstallTest extends TestCase {
 		wp_schedule_single_event( \time() + HOUR_IN_SECONDS, 'tiparna_plugin_template/migration/run' );
 		as_schedule_single_action( \time() + HOUR_IN_SECONDS, "{$prefix}seeded", array(), Plugin::PREFIX );
 
-		self::assertTrue( uninstall_plugin( plugin_basename( TIPARNA_TPL_FILE ) ) );
-		wp_cache_flush();
+		try {
+			self::assertTrue( uninstall_plugin( plugin_basename( TIPARNA_TPL_FILE ) ) );
+			wp_cache_flush();
 
-		self::assertFalse( get_option( Options::DELETE_DATA ) );
-		self::assertFalse( get_option( "{$prefix}notices" ) );
-		self::assertFalse( get_network_option( null, "{$prefix}network_notices" ) );
-		self::assertFalse( get_transient( "{$prefix}boot_failure_seeded" ) );
-		self::assertFalse( get_user_option( "{$prefix}hidden_notices", self::USER ) );
-		self::assertSame( '', get_user_meta( self::USER, "{$prefix}network_hidden_notices", true ) );
-		self::assertFalse( wp_next_scheduled( 'tiparna_plugin_template/migration/run' ) );
-		self::assertSame(
-			array(),
-			as_get_scheduled_actions(
-				array(
-					'group'  => Plugin::PREFIX,
-					'status' => 'pending',
-				),
-				'ids'
-			)
-		);
+			self::assertFalse( get_option( Options::DELETE_DATA ) );
+			self::assertFalse( get_option( "{$prefix}notices" ) );
+			self::assertFalse( get_network_option( null, "{$prefix}network_notices" ) );
+			self::assertFalse( get_transient( "{$prefix}boot_failure_seeded" ) );
+			self::assertFalse( get_option( "_transient_timeout_{$prefix}boot_failure_seeded" ) );
+			self::assertFalse( get_user_option( "{$prefix}hidden_notices", self::USER ) );
+			self::assertSame( '', get_user_meta( self::USER, "{$prefix}network_hidden_notices", true ) );
+			self::assertFalse( wp_next_scheduled( 'tiparna_plugin_template/migration/run' ) );
+			self::assertSame(
+				array(),
+				as_get_scheduled_actions(
+					array(
+						'group'  => Plugin::PREFIX,
+						'status' => 'pending',
+					),
+					'ids'
+				)
+			);
+		} finally {
+			self::restore_a_new_sites_data();
+		}
 
-		// The other tests share the database, so the runner stores again what a new site starts with.
-		tiparna_tpl_plugin()->migrations?->run();
 		self::assertSame( 'no', get_option( Options::DELETE_DATA ) );
 	}
 
@@ -89,9 +92,7 @@ final class UninstallTest extends TestCase {
 
 			self::assertSame( '[true,false]', $request['last'], $request['output'] );
 		} finally {
-			wp_cache_flush();
-			// The other tests share the database, so the runner stores again what a new site starts with.
-			tiparna_tpl_plugin()->migrations?->run();
+			self::restore_a_new_sites_data();
 		}
 	}
 
@@ -116,7 +117,13 @@ final class UninstallTest extends TestCase {
 			remove_all_filters( 'query' );
 			delete_option( Options::DELETE_DATA );
 			delete_option( self::REVISION );
-			tiparna_tpl_plugin()->migrations?->run();
+			self::restore_a_new_sites_data();
 		}
+	}
+
+	// The other tests share the database, so the runner stores again what a new site starts with.
+	protected static function restore_a_new_sites_data(): void {
+		wp_cache_flush();
+		tiparna_tpl_plugin()->migrations?->run();
 	}
 }
