@@ -25,7 +25,7 @@ final class PartialDeployTest extends TestCase {
 			wp_set_current_user( $user_id );
 			ob_start();
 			do_action( 'all_admin_notices' );
-			$seen[ $viewer ] = wp_strip_all_tags( (string) ob_get_clean() );
+			$seen[ $viewer ] = html_entity_decode( wp_strip_all_tags( (string) ob_get_clean() ) );
 		}
 
 		echo wp_json_encode( $seen );
