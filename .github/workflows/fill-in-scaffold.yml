@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       plugin-slug:
-        description: 'Kebab-case slug, also the text domain, the hook root and the entry file name, such as "acme-orders"'
+        description: 'Kebab-case slug, also the text domain, the entry file name and, in snake case, the root of the hook names, such as "acme-orders"'
         required: true
         type: string
       php-namespace:
