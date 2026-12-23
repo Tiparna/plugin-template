@@ -29,7 +29,7 @@ Then turn on private vulnerability reporting and Dependabot alerts in the new re
 
 - The template builds the Tiparna line's plugins. A plugin outside the line replaces the `Tiparna\` namespace root, the `tiparna_` prefix family and the author lines of the entry file and `composer.json` by hand after the fill-in.
 - A WooCommerce plugin's display name reads `X for WooCommerce`, as WooCommerce's trademark guidelines ask, and its slug ends in `-for-woocommerce`.
-- The prefix is `tiparna_` and one segment of up to 24 lowercase letters and digits, such as `tiparna_lpmwc`, so no plugin's `{prefix}_` starts with another's and the framework's identity, which takes at most 32 characters, accepts it; the framework's admin notices refuse `tiparna_network` and `tiparna_hidden`; a WooCommerce plugin's segment ends in `wc`.
+- The prefix is `tiparna_` and one segment of up to 24 lowercase letters and digits, such as `tiparna_lpmwc`, so no plugin's `{prefix}_` starts with another's and the framework's identity, which takes at most 32 characters, accepts it; a WooCommerce plugin's segment ends in `wc`.
 - The namespace is flat: `Tiparna\<Name>\`, with no segment in between; the fill-in refuses `Framework` and `Config`, which name the framework and its shared tooling.
 - The repository takes the plugin's slug, as the plugin mirrors do, and the fill-in names the Composer package `<owner>/<repository>` and the npm package `@<owner>/<repository>` after it.
 - Each plugin takes its own six consecutive ports, for its development, tests, multisite, Redis and SQLite sites and its Redis server, apart from 8888 and 8889, which wp-env uses by default, and the template's own 8811 to 8816.

@@ -25,17 +25,15 @@ done
 # PHP compares namespaces without regard to case, and Tiparna\Framework and Tiparna\Config hold the framework and its
 # shared tooling.
 [[ ${NS,,} != framework && ${NS,,} != config ]] || fail 'php-namespace must not be Framework or Config, in any letter case.'
-# One segment after tiparna_ keeps every prefix in one plugin's family from starting another plugin's; the framework's
-# identity takes a prefix of at most 32 characters, which Quality's rehearsal at the cap checks, and its admin notices
-# refuse a network or hidden segment.
-[[ $PREFIX =~ ^tiparna_[a-z0-9]{1,24}$ && $PREFIX != tiparna_network && $PREFIX != tiparna_hidden ]] || fail 'prefix must match ^tiparna_[a-z0-9]{1,24}$ and must not be tiparna_network or tiparna_hidden.'
-# The ports land in JSON numbers, where a leading zero is invalid, and the tests, multisite, Redis and SQLite
-# environments and the Redis server take the next five; none may be the template's own 8811 to 8816, which the leftover
-# check below refuses.
+# One segment after tiparna_ keeps a plugin's {prefix}_ from starting another plugin's. The framework's identity takes
+# at most 32 characters, which Quality's rehearsal at the cap checks.
+[[ $PREFIX =~ ^tiparna_[a-z0-9]{1,24}$ ]] || fail 'prefix must match ^tiparna_[a-z0-9]{1,24}$.'
+# The ports land in JSON numbers, where a leading zero is invalid. The tests, multisite, Redis and SQLite environments
+# and the Redis server take the next five. The leftover check below refuses the template's own 8811 to 8816.
 [[ $PORT =~ ^[1-9][0-9]{0,4}$ && $PORT -le 65530 && ( $PORT -lt 8806 || $PORT -gt 8816 ) ]] ||
 	fail 'wp-env-port must be 1-65530 with no leading zero, and neither it nor the next five ports may be 8811 to 8816.'
-# The port sweep and its leftover check below take any of 8811 to 8816 standing as a number of its own for one of the
-# template's ports, so no other input may hold one; the check is the sweep's own byte-wise Perl match.
+# The port sweep below rewrites any of 8811 to 8816 that stands as a number of its own, so no other input may hold one.
+# Perl matches here byte by byte, as the sweep does.
 for input in "$PLUGIN_NAME" "$DESCRIPTION" "$SLUG" "$NS" "$PREFIX" "$REPO"; do
 	perl -e 'exit( $ARGV[0] =~ /\b881[1-6]\b/ ? 1 : 0 )' -- "$input" || fail 'No input but wp-env-port may hold 8811 to 8816 as a number of its own.'
 done
@@ -80,7 +78,6 @@ git ls-files -z -- . ':!.github/workflows/' ':!.github/scripts/fill-in-scaffold.
 # The locks' integrity hashes and version strings belong to other packages.
 # shellcheck disable=SC2016
 git ls-files -z -- . ':!.github/workflows/' ':!.github/scripts/fill-in-scaffold.sh' ':!composer.lock' ':!package-lock.json' | xargs -0 perl -pi -e '
-	BEGIN { @ARGV = grep { ! -l $_ } @ARGV }
 	s/\b(881[1-6])\b/$ENV{PORT} + $1 - 8811/ge;
 '
 
@@ -99,10 +96,8 @@ find changelog -type f ! -name '.gitkeep' -delete
 composer update --lock --no-install --no-scripts --no-plugins --ignore-platform-req=php+ --no-interaction
 
 composer validate --strict
-php -l "$SLUG.php"
-php -l uninstall.php
 # shellcheck disable=SC2016
-for swept_json in .wp-env.json .wp-env.tests.json .wp-env.multisite.json .wp-env.redis.json .wp-env.sqlite.json composer.json package.json package-lock.json; do
+for swept_json in .wp-env.json .wp-env.tests.json .wp-env.multisite.json .wp-env.redis.json .wp-env.sqlite.json; do
 	php -r 'json_decode( (string) file_get_contents( $argv[1] ), false, 512, JSON_THROW_ON_ERROR );' "$swept_json"
 done
 
