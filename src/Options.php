@@ -44,7 +44,7 @@ final class Options {
 	public const string GREETING_ENABLED = 'tiparna_tpl_greeting_enabled';
 
 	/**
-	 * The option that holds the number of orders a customer places before the greeting shows.
+	 * The option that holds the number of paid orders a customer needs before the greeting shows.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
