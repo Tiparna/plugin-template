@@ -6,6 +6,7 @@ Install the dependencies on the PHP, Node and npm versions the README lists, the
 
 ```sh
 npm run setup
+npx playwright install chromium
 npm run quality-check:all
 composer test:integration:multisite
 composer test:integration:redis
@@ -47,3 +48,8 @@ Land the release commit on trunk and wait for its Quality and Tests runs to pass
 git tag -s v<version> -m v<version>
 git push origin v<version>
 ```
+
+## Filing changes
+
+- Keep one concern per pull request.
+- Follow the code, documentation and commit conventions in [AGENTS.md](AGENTS.md).

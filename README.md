@@ -18,12 +18,12 @@ Create the plugin's repository from this template with GitHub's **Use this templ
 | `wp-env-port` | `8840` | the development site's port; the tests, multisite, Redis and SQLite sites and the Redis server take the next five |
 
 The workflow:
-- renames the entry file and replaces the template's names, description, prefix and ports in every tracked file outside `.github/workflows/`, which read the slug from `composer.json` instead, since GitHub refuses the workflow's own token for workflow changes;
+- renames the entry file and replaces the template's names, description, prefix and ports in every tracked file outside `.github/workflows/`, which read the slug from `composer.json` instead;
 - makes `README.scaffold.md` the plugin's README, which lists the template's demo and what removing each part takes;
 - deletes the disabled example include, the safeguard recipe's test and any changelog fragments, and refreshes the Composer lock's content hash;
 - fails when any name, description or port of the template is left, and otherwise pushes one commit to the branch it ran on.
 
-Then turn on private vulnerability reporting and Dependabot alerts in the new repository's settings: its `SECURITY.md` sends reports through the first and development-tool advisories to the second, and a repository made from a template copies none of the template's settings.
+Then turn on private vulnerability reporting and Dependabot alerts in the new repository's settings: its `SECURITY.md` sends reports through the first, only the second reports an advisory in an npm development tool, which the Supply-Chain Audit workflow leaves out, and a repository made from a template copies none of the template's settings.
 
 ## Naming
 
@@ -52,10 +52,15 @@ Run the manifest and changelog checks, PHPCS, PHPStan, and the Unit and Integrat
 composer quality-check
 ```
 
-Install the browser the end-to-end suite runs in, initially and after a Playwright update that needs a new browser revision, then run the suite:
+Install the browser the end-to-end suite runs in, initially and after a Playwright update that needs a new browser revision:
 
 ```sh
 npx playwright install chromium
+```
+
+Run the end-to-end suite:
+
+```sh
 npm run test:e2e
 ```
 
