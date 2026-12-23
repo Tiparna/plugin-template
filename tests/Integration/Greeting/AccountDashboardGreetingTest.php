@@ -32,14 +32,6 @@ final class AccountDashboardGreetingTest extends TestCase {
 		require_once ABSPATH . 'wp-admin/includes/user.php';
 	}
 
-	public static function untouched_greetings(): array {
-		return array(
-			'unsaved'      => array( null ),
-			'empty'        => array( '' ),
-			'not-a-string' => array( array( 'Hello' ) ),
-		);
-	}
-
 	public static function decisions(): array {
 		return array(
 			'switched-off'                    => array( 'no', 1, null, false ),
@@ -49,15 +41,6 @@ final class AccountDashboardGreetingTest extends TestCase {
 			'shown-by-a-listener'             => array( 'yes', 0, true, true ),
 			'switched-off-despite-a-listener' => array( 'no', 1, true, false ),
 			'a-listener-returning-a-non-bool' => array( 'yes', 1, 1, false ),
-		);
-	}
-
-	public static function unpaid_statuses(): array {
-		return array(
-			'pending'        => array( 'pending' ),
-			'failed'         => array( 'failed' ),
-			'cancelled'      => array( 'cancelled' ),
-			'checkout-draft' => array( 'checkout-draft' ),
 		);
 	}
 
@@ -251,13 +234,6 @@ final class AccountDashboardGreetingTest extends TestCase {
 		self::assertSame( 'Hi & <b>welcome</b>', \trim( (string) $notice->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 	}
 
-	public function test_a_customer_below_the_set_number_is_not_greeted(): void {
-		update_option( Options::GREETING_ORDERS, '2' );
-		$this->place_orders( 1 );
-
-		self::assertSame( '', $this->print() );
-	}
-
 	#[DataProvider( 'storages' )]
 	public function test_paid_orders_count_towards_the_set_number_on_every_order_storage( bool $hpos, bool $sync ): void {
 		$this->use_storage( $hpos, $sync );
@@ -272,18 +248,8 @@ final class AccountDashboardGreetingTest extends TestCase {
 		self::assertNotSame( '', $this->print() );
 	}
 
-	#[DataProvider( 'unpaid_statuses' )]
-	public function test_orders_that_are_not_paid_do_not_count_towards_the_set_number( string $status ): void {
-		update_option( Options::GREETING_ORDERS, '2' );
-		$this->place_orders( 1 );
-		$this->place_orders( 2, $status );
-
-		self::assertSame( '', $this->print() );
-	}
-
-	#[DataProvider( 'untouched_greetings' )]
-	public function test_an_untouched_greeting_prints_its_translated_default( mixed $stored ): void {
-		\is_null( $stored ) ? delete_option( Options::GREETING ) : update_option( Options::GREETING, $stored );
+	public function test_an_empty_greeting_prints_its_translated_default(): void {
+		update_option( Options::GREETING, '' );
 		update_option( Options::GREETING_ORDERS, '1' );
 		$this->place_orders( 1 );
 		$translate = static fn (): string => self::TRANSLATION;

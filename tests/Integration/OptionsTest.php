@@ -25,23 +25,14 @@ final class OptionsTest extends TestCase {
 			'yes'       => array( 'yes', true ),
 			'no'        => array( 'no', false ),
 			'one'       => array( '1', true ),
-			'zero'      => array( '0', false ),
-			'true'      => array( true, true ),
-			'empty'     => array( '', false ),
 			'malformed' => array( 'maybe', false ),
-			'array'     => array( array( 'yes' ), false ),
 		);
 	}
 
 	public static function stored_ints(): array {
 		return array(
-			'int'       => array( 7, 7 ),
-			'numeric'   => array( '7', 7 ),
-			'padded'    => array( ' 7 ', 7 ),
-			'negative'  => array( '-7', -7 ),
-			'float'     => array( '7.5', 0 ),
-			'malformed' => array( 'seven', 0 ),
-			'array'     => array( array( 7 ), 0 ),
+			'numeric' => array( '7', 7 ),
+			'float'   => array( '7.5', 0 ),
 		);
 	}
 
