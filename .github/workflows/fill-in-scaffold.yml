@@ -54,28 +54,12 @@ jobs:
         with:
           node-version-file: package.json
 
-      # Node can bundle an older npm than the project requires, so npm installs from the lock in configs, at the commit composer.lock names.
-      - name: Read the configs commit from composer.lock
-        id: configs
-        run: |
-          commit=$(jq -er '."packages-dev"[] | select(.name == "tiparna/configs").source.reference' composer.lock)
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-
-      - name: Check out npm
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: tiparna/configs
-          ref: ${{ steps.configs.outputs.commit }}
-          path: .npm-tools
-          sparse-checkout: node/npm
-          persist-credentials: false
-
+      # Node can bundle an older npm than the project requires, so npm installs from the lock that the configs package ships.
       - name: Install npm
         run: |
-          # Outside the workspace, the checkout stays out of the plugin.
-          mv .npm-tools "$RUNNER_TEMP/npm-tools"
-          npm ci --prefix "$RUNNER_TEMP/npm-tools/node/npm" --engine-strict --ignore-scripts --no-audit --no-fund
-          echo "$RUNNER_TEMP/npm-tools/node/npm/node_modules/.bin" >> "$GITHUB_PATH"
+          composer install --no-scripts --no-plugins --no-interaction
+          npm ci --prefix vendor/tiparna/configs/node/npm --engine-strict --ignore-scripts --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/vendor/tiparna/configs/node/npm/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Fill in the placeholders
         env:
