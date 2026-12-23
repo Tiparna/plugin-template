@@ -20,7 +20,7 @@ includes/                    more @api functions and constants, grouped by topic
 └── metadata.php             the slug, name and version getters, the plugin's surface for a peer plugin
 blocks/src/, assets/src/     TypeScript, SCSS and each block's render.php, built into blocks/build/ and assets/build/ (untracked)
 models/, templates/          empty extension points, for the @api model classes and interfaces and for template partials
-.github/scripts/fill-in-scaffold.sh  the fill-in's sweep, which fill-in-scaffold.yml runs once in a new plugin and Quality rehearses here
+.github/scripts/fill-in-scaffold.sh  the fill-in's sweep
 ```
 
 ## Commands

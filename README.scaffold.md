@@ -82,7 +82,7 @@ Whichever parts go, five things follow what is left, since a plugin removes them
 - `lint:scripts` and `format:scripts` name only folders that still hold a script, since ESLint fails on a path that holds none.
 - `lint:styles` names only folders that still hold SCSS. Once none does, it keeps one pattern, such as `'assets/src/**/*.scss'`, and takes `--allow-empty-input`, since Stylelint fails when nothing matches, Quality runs it, and without a pattern wp-scripts lints every stylesheet in the project.
 - `build` stays, even once it runs nothing, since `npm run setup` and the Integration run call it.
-- `AGENTS.md`, `docs/ARCHITECTURE.md` and `tests/README.md` describe the greeting, the block, the empty folders and the fill-in, so each drops what it says of a part that goes.
+- `AGENTS.md`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md` and `tests/README.md` describe the greeting, the block, the empty folders and the fill-in, so each drops what it says of a part that goes.
 
 Still to decide by hand:
 

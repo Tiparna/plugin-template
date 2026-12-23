@@ -4,7 +4,7 @@ This document describes how the plugin loads, boots, stores its data and leaves 
 
 ## Loading
 
-`tiparna-plugin-template.php` is the only file WordPress includes, and it parses on PHP 7.4 so that a site below the floors gets a notice instead of a fatal error; `phpstan.safeguards.neon` analyzes it at PHP 7.4 and the oldest WordPress the bootstrap package runs on:
+`tiparna-plugin-template.php` is the only file WordPress includes to load the plugin, and it parses on PHP 7.4 so that a site below the floors gets a notice instead of a fatal error; `phpstan.safeguards.neon` analyzes it at PHP 7.4 and the oldest WordPress the bootstrap package runs on:
 
 1. It defines `TIPARNA_TPL_FILE`.
 2. It checks that `vendor-prefixed/tiparna/framework-bootstrap/load.php` and the built blocks and assets are present; where one is missing, it shows users who can activate plugins a notice that the plugin is missing files and loads nothing more.
@@ -23,7 +23,7 @@ This document describes how the plugin loads, boots, stores its data and leaves 
 - The kernel builds each class in `Plugin::COMPONENTS` through a PHP-DI container and calls its `register_hooks()`; a composite adds its children, and a conditional component loads only when its static `should_load()` returns true.
 - Once every component has registered, the boot is `succeeded` and `tiparna_plugin_template/boot/succeeded` fires. A throw anywhere in the composition makes it `failed`: `tiparna_plugin_template/boot/failed` fires, the failure is logged, and administrators see a notice, while local and development environments rethrow it.
 
-The request that activates the plugin does not boot it, because WordPress includes the plugin's file after `plugins_loaded`; its post types, routes and migrations first run on the next request.
+The request that activates the plugin does not boot it, because WordPress includes the plugin's file after `plugins_loaded`; its components and migrations first run on the next request.
 
 ## Where code lives
 
@@ -38,7 +38,7 @@ The request that activates the plugin does not boot it, because WordPress includ
 - **Migrations** are the append-only steps `Migrations::get_steps()` returns, each a protected static of the class. The framework's runner runs each pending step once per site on `wp_loaded`, behind a lock, and records the revision reached in `tiparna_tpl_revision`. A step converges from any partial state and throws when a write fails, so a failed step runs again on a later request.
 - **The footprint**, `Plugin::FOOTPRINT`, names every kind of data the plugin stores: option and user meta prefixes, network options, scheduled hooks and Action Scheduler groups. AGENTS.md's convention 6 says what its prefixes already cover.
 - **Deactivation** unschedules every hook in the footprint's `cron_hooks` and `as_hooks` on the current site, through `Scheduler::unschedule_footprint()`, which logs each one it cannot unschedule.
-- **Uninstall** runs `uninstall.php`, which calls the framework's uninstall engine over the footprint, with WooCommerce's order meta types, on every site whose `tiparna_tpl_delete_data` setting consents; a site that never consented keeps its data. Below the floors or with an incomplete build, a web request deletes the files, keeps the data and logs why, while WP-CLI fails and keeps both for a rerun. When the engine cannot remove everything, a web request ends with its reason before WordPress deletes the files, and the consent stays for the next uninstall.
+- **Uninstall** runs `uninstall.php`, which calls the framework's uninstall engine over the footprint, with WooCommerce's order meta types. The engine unschedules the plugin's jobs on every site, those in Action Scheduler only while an active plugin bundles it, and deletes the footprint on each whose `tiparna_tpl_delete_data` setting consents; a site that never consented keeps its data. On a network, network options and network-wide user meta stay, because the engine deletes them only on a consent constant, and `uninstall.php` names none. Below the floors or without a file that the uninstall loads, a web request deletes the files, keeps the data and logs why, while WP-CLI fails and keeps both for a rerun. When the engine cannot delete all of that data, a web request ends with its reason before WordPress deletes the files, and the consent stays for the next uninstall.
 
 ## Prefixing and distribution
 

@@ -855,7 +855,7 @@ WooCommerce's save drops a multiselect key of `'0'` or `''`, so each key stays t
 
 ## Recurring jobs
 
-A recurring job runs a hook at an interval through the plugin's scheduler, which uses Action Scheduler where it is loaded and WP-Cron otherwise. Either can run an invocation twice or skip one, so the job's callback leaves its data consistent after a duplicate or a missed run.
+A recurring job runs a hook at an interval through the plugin's scheduler, which uses Action Scheduler where a supported version is loaded and WP-Cron otherwise. Either can run an invocation twice or skip one, so the job's callback leaves its data consistent after a duplicate or a missed run.
 
 Add the job as a component, `src/Pruning.php`, and list it in `Plugin::COMPONENTS`. It ensures the schedule on `wp_loaded` at most once an hour, behind a transient that lives an hour, and again when Action Scheduler asks every day. Setting the transient first narrows the window in which two requests both ensure it, and `ensure_recurring()` repairs a duplicate chain on its next pass:
 
@@ -1346,7 +1346,7 @@ vendor/bin/pronamic-changelog-md-to-wordpress-plugin-readme-txt
       SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
 ```
 
-A tag then also deploys the zip and the `.wordpress-org/` assets to the directory's SVN from the `wp-org-release` environment. Create it, store `SVN_USERNAME` and `SVN_PASSWORD` there and only there, limit its deployments to `v*` tags and require a reviewer.
+A stable version's tag then also deploys the zip and the `.wordpress-org/` assets to the directory's SVN from the `wp-org-release` environment. Create it, store `SVN_USERNAME` and `SVN_PASSWORD` there and only there, limit its deployments to `v*` tags and require a reviewer.
 
 The wordpress.org build runs Plugin Check's full set but for the checks `exclude-checks` names; Plugin Check's `prefixing` and `direct_file_access` stop at PHP 8.4 syntax such as `protected(set)`, which wordpress.org's own scan may meet too. The bundled updater ships inert under `vendor-prefixed/`, which wordpress.org's reviewers may still ask to remove.
 
