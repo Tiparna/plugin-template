@@ -577,7 +577,7 @@ final class ProductData implements ComponentInterface, ProductDataTabDefinitionI
 						array(
 							'type'  => 'text',
 							'id'    => self::BOX,
-							'label' => __( 'Box', 'tiparna-plugin-template' ),
+							'title' => __( 'Box', 'tiparna-plugin-template' ),
 						),
 					),
 				),
@@ -866,9 +866,9 @@ namespace Tiparna\PluginTemplate;
 
 use Tiparna\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\Recurrence;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\ScheduledHook;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\Recurrence;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\ScheduledHook;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\SchedulerInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -996,7 +996,7 @@ final class Pruning implements ComponentInterface {
 ```
 
 Then:
-- Add `Pruning::HOOK` to `cron_hooks` in `Plugin::FOOTPRINT`. Deactivation unschedules every hook there through the plugin's scheduler, and uninstall clears WP-Cron's copies, while Action Scheduler's are in the footprint's `as_groups` already.
+- Add `Pruning::HOOK` to `scheduled_hooks` in `Plugin::FOOTPRINT`, which deactivation and uninstall both unschedule, whichever scheduler holds the job.
 - Delete the repair gate's transient on activation, so the next request ensures the jobs: register an activation closure in `functions.php` beside the deactivation hook, as the rewrite-rules recipe shows, that calls `delete_transient( Pruning::ENSURED )`. The footprint's `_transient_` prefixes already cover the transient. A plugin that also takes the rewrite-rules recipe keeps one activation closure that does both.
 - Change an interval in code only: `ensure_recurring()` replaces a schedule whose interval differs on the next pass of the repair gate. A "run now" schedules the same hook with an argument that sets it apart, or calls `prune()` directly.
 
@@ -1393,7 +1393,7 @@ register_deactivation_hook(
 
 ```php
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 // ...
 

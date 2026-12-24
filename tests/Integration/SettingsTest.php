@@ -9,7 +9,6 @@ use PHPUnit\Framework\TestCase;
 use Tiparna\PluginTemplate\Greeting\AccountDashboardGreeting;
 use Tiparna\PluginTemplate\Options;
 use Tiparna\PluginTemplate\Plugin;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 use Tiparna\PluginTemplate\Settings;
 use Tiparna\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 
@@ -19,7 +18,7 @@ final class SettingsTest extends TestCase {
 
 	protected const array OPTIONS = array( Options::GREETING_ENABLED, Options::GREETING, Options::GREETING_ORDERS, Options::DELETE_DATA );
 
-	protected static SettingsTab $tab;
+	protected static \WC_Settings_Page $tab;
 
 	#[\Override]
 	public static function setUpBeforeClass(): void {
@@ -28,7 +27,7 @@ final class SettingsTest extends TestCase {
 
 		// WooCommerce builds its settings pages once per request, so the class shares one build of the tab.
 		foreach ( apply_filters( 'woocommerce_get_settings_pages', array() ) as $page ) {
-			if ( $page instanceof SettingsTab && Plugin::PREFIX === $page->get_id() ) {
+			if ( $page instanceof \WC_Settings_Page && Plugin::PREFIX === $page->get_id() ) {
 				self::$tab = $page;
 			}
 		}
