@@ -784,7 +784,6 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 				'id'      => Options::PAYMENT_METHODS,
 				'title'   => __( 'Payment methods', 'tiparna-plugin-template' ),
 				'desc'    => __( 'Add the note only to orders paid with these methods', 'tiparna-plugin-template' ),
-				'class'   => 'wc-enhanced-select',
 				'options' => $methods,
 				'default' => Options::DEFAULTS[ Options::PAYMENT_METHODS ],
 			),
@@ -861,7 +860,7 @@ WooCommerce stores each field in its own option under its id, flat rather than i
 	}
 ```
 
-WooCommerce's save drops a multiselect key of `'0'` or `''`, so each key stays truthy, as gateway ids are.
+WooCommerce's save drops a multiselect key of `'0'` or `''`, so each key stays truthy, as gateway ids are. The multiselect stays the browser's own control, since the one that WooCommerce's `wc-enhanced-select` class puts in its place has no label and fails the end-to-end suite's accessibility test.
 
 ## A stored choice that is no longer on offer
 
