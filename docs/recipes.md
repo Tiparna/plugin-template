@@ -278,7 +278,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 	);
 ```
 
-2. Add the field to its feature's fields class, here `src/Greeting/GreetingSettings.php`. Its `default` reads `DEFAULTS`, and a number field states its bounds in `custom_attributes`, with a `min` beside any `step`, since the browser and the save both count the steps from it:
+2. Add the field to its feature's fields class, here `src/Greeting/GreetingSettings.php`. Its `default` reads `DEFAULTS`, and a number field states its bounds in `custom_attributes`, from constants of the class that reads the setting, with a `min` beside any `step`, since the browser and the save both count the steps from it:
 
 ```php
 			array(
@@ -289,7 +289,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 				'default'           => Options::DEFAULTS[ Options::GREETING_DAYS ],
 				'placeholder'       => Options::DEFAULTS[ Options::GREETING_DAYS ],
 				'custom_attributes' => array(
-					'min'  => '1',
+					'min'  => (string) AccountDashboardGreeting::MIN_DAYS,
 					'step' => '1',
 				),
 			),
@@ -300,7 +300,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 - `Settings` keeps the WooCommerce tab's plugin-level fields, such as the consent to delete data, and spreads in the fields each feature's fields class returns. A fields class is final, with a protected constructor and a public static `get_settings_fields()`, as `GreetingSettings` is.
 - A feature gated on another plugin spreads its fields only while that plugin is active; its keys and defaults stay on `Options`, so its settings are still stored and uninstalled.
 
-3. Read the setting through `Options`' typed readers, such as `Options::get_int( Options::GREETING_DAYS )`, which return the default while nothing valid is stored.
+3. Read the setting through `Options`' typed readers, such as `Options::get_int( Options::GREETING_DAYS )`, which return the default while nothing valid is stored. The save alone holds a number to its field's bounds, so the code that decides with one brings it inside them, from the same constants, as `\max( self::MIN_DAYS, Options::get_int( Options::GREETING_DAYS ) )`.
 
 4. In the release that adds the setting, append `self::add_settings( ... )` to `Migrations::get_steps()`, after the release's rename steps, so that existing sites store the new default, and append a list with the setting's name to `SEEDED_SETTINGS` in the Unit `MigrationsTest`. Until the plugin's first release, the first step stores the default already, so the name joins the last list.
 

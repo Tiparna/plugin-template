@@ -70,7 +70,7 @@ final class GreetingSettings {
 				'default'           => Options::DEFAULTS[ Options::GREETING_ORDERS ],
 				'placeholder'       => Options::DEFAULTS[ Options::GREETING_ORDERS ],
 				'custom_attributes' => array(
-					'min'  => '1',
+					'min'  => (string) AccountDashboardGreeting::MIN_ORDERS,
 					'step' => '1',
 				),
 			),

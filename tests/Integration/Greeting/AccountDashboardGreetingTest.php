@@ -34,13 +34,14 @@ final class AccountDashboardGreetingTest extends TestCase {
 
 	public static function decisions(): array {
 		return array(
-			'switched-off'                    => array( 'no', 1, null, false ),
-			'below-the-set-number'            => array( 'yes', 0, null, false ),
-			'at-the-set-number'               => array( 'yes', 1, null, true ),
-			'held-back-by-a-listener'         => array( 'yes', 1, false, false ),
-			'shown-by-a-listener'             => array( 'yes', 0, true, true ),
-			'switched-off-despite-a-listener' => array( 'no', 1, true, false ),
-			'a-listener-returning-a-non-bool' => array( 'yes', 1, 1, false ),
+			'switched-off'                    => array( 'no', '1', 1, null, false ),
+			'below-the-set-number'            => array( 'yes', '1', 0, null, false ),
+			'at-the-set-number'               => array( 'yes', '1', 1, null, true ),
+			'set-below-the-fields-minimum'    => array( 'yes', '0', 0, null, false ),
+			'held-back-by-a-listener'         => array( 'yes', '1', 1, false, false ),
+			'shown-by-a-listener'             => array( 'yes', '1', 0, true, true ),
+			'switched-off-despite-a-listener' => array( 'no', '1', 1, true, false ),
+			'a-listener-returning-a-non-bool' => array( 'yes', '1', 1, 1, false ),
 		);
 	}
 
@@ -78,9 +79,9 @@ final class AccountDashboardGreetingTest extends TestCase {
 	}
 
 	#[DataProvider( 'decisions' )]
-	public function test_the_decision_function_and_the_greeting_give_one_answer( string $enabled, int $paid, mixed $listener, bool $expected ): void {
+	public function test_the_decision_function_and_the_greeting_give_one_answer( string $enabled, string $set, int $paid, mixed $listener, bool $expected ): void {
 		update_option( Options::GREETING_ENABLED, $enabled );
-		update_option( Options::GREETING_ORDERS, '1' );
+		update_option( Options::GREETING_ORDERS, $set );
 		$this->create_orders( $paid );
 		$decide = static fn (): mixed => $listener;
 		if ( ! \is_null( $listener ) ) {
