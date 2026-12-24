@@ -49,6 +49,10 @@ git tag -s v<version> -m v<version>
 git push origin v<version>
 ```
 
+## npm overrides
+
+Dependabot does not maintain the npm `overrides` in `package.json`. Each lifts a package past a parent whose range keeps out a security fix, and `NpmOverridesTest` fails naming one that is no longer needed.
+
 ## Filing changes
 
 - Keep one concern per pull request.

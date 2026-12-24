@@ -1127,7 +1127,7 @@ defined( 'ABSPATH' ) || exit;
  * @since   1.1.0
  * @version 1.1.0
  */
-interface TIPARNA_TPL_Export_Format {
+interface Tiparna_TPL_Export_Format {
 	/**
 	 * Returns the format's id, unique among the registered formats.
 	 *
@@ -1173,11 +1173,11 @@ A released interface freezes, since a new method breaks every implementer, so a 
 	 * @since   1.1.0
 	 * @version 1.1.0
 	 *
-	 * @param   \TIPARNA_TPL_Export_Format $format The format.
+	 * @param   \Tiparna_TPL_Export_Format $format The format.
 	 *
 	 * @return  bool
 	 */
-	public static function register( \TIPARNA_TPL_Export_Format $format ): bool {
+	public static function register( \Tiparna_TPL_Export_Format $format ): bool {
 		$id = $format->get_id();
 		if ( isset( self::$formats[ $id ] ) ) {
 			_doing_it_wrong( __METHOD__, esc_html( "The export format '$id' is registered already." ), '1.1.0' );
@@ -1189,7 +1189,7 @@ A released interface freezes, since a new method breaks every implementer, so a 
 	}
 ```
 
-3. In `includes/export-formats.php`, declare `tiparna_tpl_register_export_format( TIPARNA_TPL_Export_Format $format ): bool`, `tiparna_tpl_get_export_format( string $id ): ?TIPARNA_TPL_Export_Format` and `tiparna_tpl_get_export_formats(): array`, each tagged `@api` and a one-line delegate to `ExportFormats`.
+3. In `includes/export-formats.php`, declare `tiparna_tpl_register_export_format( Tiparna_TPL_Export_Format $format ): bool`, `tiparna_tpl_get_export_format( string $id ): ?Tiparna_TPL_Export_Format` and `tiparna_tpl_get_export_formats(): array`, each tagged `@api` and a one-line delegate to `ExportFormats`.
 
 4. Register and decide:
 

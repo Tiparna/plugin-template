@@ -45,6 +45,8 @@ name_breakers="['\\\$/<>]"
 [[ $DESCRIPTION =~ [^[:space:]] && $DESCRIPTION != *'*/'* ]] || fail 'description must not be blank or contain */.'
 
 export SCREAMING_PREFIX="${PREFIX^^}"
+# A model class or interface is named Tiparna_<SEGMENT>_<Noun>.
+export MODEL_PREFIX="Tiparna_${SCREAMING_PREFIX#TIPARNA_}"
 export HOOK_ROOT="${SLUG//-/_}"
 export REPO_NAME="${REPO#*/}"
 # Composer and npm accept only lowercase package names, which the sweep takes from the repository.
@@ -71,6 +73,7 @@ git ls-files -z -- . ':!.github/workflows/' ':!.github/scripts/fill-in-scaffold.
 	s/tiparna_plugin_template/$ENV{HOOK_ROOT}/g;
 	s/tiparna_tpl/$ENV{PREFIX}/g;
 	s/TIPARNA_TPL/$ENV{SCREAMING_PREFIX}/g;
+	s/Tiparna_TPL/$ENV{MODEL_PREFIX}/g;
 	s/PluginTemplate/$ENV{NS}/g;
 	s/Tiparna Plugin Template/$ENV{PLUGIN_NAME}/g;
 '
@@ -107,7 +110,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 node_modules/.bin/wp-scripts format '{blocks/src,assets/src,tests/EndToEnd}/**/*.{js,jsx,ts,tsx}'
 
 status=0
-if git grep -n -I -E 'tiparna-plugin-template|tiparna_plugin_template|tiparna_tpl|TIPARNA_TPL|PluginTemplate|Tiparna Plugin Template|tiparna/plugin-template|^# plugin-template$' -- . ':!.github/scripts/fill-in-scaffold.sh'; then
+if git grep -n -I -E 'tiparna-plugin-template|tiparna_plugin_template|tiparna_tpl|TIPARNA_TPL|Tiparna_TPL|PluginTemplate|Tiparna Plugin Template|tiparna/plugin-template|^# plugin-template$' -- . ':!.github/scripts/fill-in-scaffold.sh'; then
 	echo "::error::The fill-in left the template's names above."
 	status=1
 fi
