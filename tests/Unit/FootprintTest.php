@@ -56,7 +56,7 @@ final class FootprintTest extends TestCase {
 	}
 
 	public function test_it_covers_every_option_key(): void {
-		$keys = \array_filter( new \ReflectionClass( Options::class )->getConstants(), \is_string( ... ) );
+		$keys = \array_filter( new \ReflectionClass( Options::class )->getConstants(), 'is_string' );
 
 		self::assertNotSame( array(), $keys );
 		foreach ( $keys as $key ) {
