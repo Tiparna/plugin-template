@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 use Tiparna\PluginTemplate\Greeting\GreetingFeature;
 use Tiparna\PluginTemplate\Migrations;
 use Tiparna\PluginTemplate\Plugin;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\Recurrence;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\ScheduledHook;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use Tiparna\PluginTemplate\Tests\Support\RunsRequestsTrait;
 
@@ -51,6 +53,21 @@ final class PluginBootTest extends TestCase {
 
 		self::assertSame( 0, $request['status'], $request['output'] );
 		self::assertSame( (string) \count( Migrations::get_steps() ), $request['last'] );
+	}
+
+	// Without WooCommerce's Action Scheduler the job is WP-Cron's, which drops one whose schedule a later request does not register.
+	public function test_a_later_request_keeps_a_recurring_jobs_wp_cron_schedule_while_the_plugin_is_blocked(): void {
+		$hook = 'tiparna_plugin_template/boot_test/recur';
+		try {
+			$scheduled = self::request( 'echo wp_json_encode( tiparna_tpl_plugin()->scheduler->ensure_recurring( new ' . ScheduledHook::class . "( '$hook' ), " . Recurrence::class . '::from_interval( 3600 ) ) );', '--skip-plugins=woocommerce' );
+			$later     = self::request( "echo wp_json_encode( array( tiparna_tpl_plugin()->boundary->status, wp_get_schedules()[ wp_get_schedule( '$hook' ) ]['interval'] ?? null ) );", '--skip-plugins=woocommerce' );
+		} finally {
+			wp_cache_flush(); // The request stored the job behind this process's cache.
+			wp_clear_scheduled_hook( $hook );
+		}
+
+		self::assertSame( 'true', $scheduled['last'], $scheduled['output'] );
+		self::assertSame( '["blocked",3600]', $later['last'], $later['output'] );
 	}
 
 	// WooCommerce fires before_woocommerce_init in releases older than FeaturesUtil, below the floor the boot checks after this file loads.
