@@ -3,6 +3,7 @@
 namespace Tiparna\PluginTemplate\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tiparna\PluginTemplate\Greeting\GreetingFeature;
 use Tiparna\PluginTemplate\Migrations;
@@ -23,6 +24,7 @@ final class PluginBootTest extends TestCase {
 		self::assertSame( array( GreetingFeature::class ), $plugin->kernel?->skipped );
 	}
 
+	#[Group( 'changes-files' )]
 	public function test_the_entry_loads_every_include_but_those_whose_names_start_with_an_underscore(): void {
 		$includes = \dirname( TIPARNA_TPL_FILE ) . '/includes/';
 
