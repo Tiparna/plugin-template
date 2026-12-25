@@ -2,7 +2,6 @@
 
 namespace Tiparna\PluginTemplate\Tests\Integration;
 
-use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -14,9 +13,7 @@ use Tiparna\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 final class OptionsTest extends TestCase {
 	use RestoresOptionsTrait;
 
-	protected const string KEY = Plugin::PREFIX . '_options_test';
-
-	protected const array OPTIONS = array( Options::DELETE_DATA, Options::GREETING, Options::GREETING_ORDERS );
+	protected const array OPTIONS = array( Options::DELETE_DATA, 'tiparna_tpl_greeting', 'tiparna_tpl_greeting_orders' );
 
 	protected const string TRANSLATION = 'Translated greeting';
 
@@ -31,8 +28,9 @@ final class OptionsTest extends TestCase {
 
 	public static function stored_ints(): array {
 		return array(
-			'numeric' => array( '7', 7 ),
-			'float'   => array( '7.5', 0 ),
+			'numeric'         => array( '7', 7 ),
+			'below-the-limit' => array( '-7', 1 ),
+			'float'           => array( '7.5', 1 ),
 		);
 	}
 
@@ -42,11 +40,6 @@ final class OptionsTest extends TestCase {
 			'empty'  => array( '', '' ),
 			'array'  => array( array( 'kept' ), '' ),
 		);
-	}
-
-	#[After]
-	protected function delete_the_test_option(): void {
-		delete_option( self::KEY );
 	}
 
 	#[DataProvider( 'stored_bools' )]
@@ -63,32 +56,26 @@ final class OptionsTest extends TestCase {
 	}
 
 	#[DataProvider( 'stored_ints' )]
-	public function test_an_int_reads_a_whole_number_or_zero( mixed $stored, int $expected ): void {
-		update_option( self::KEY, $stored );
+	public function test_an_int_reads_a_whole_number_within_its_limits_or_its_default( mixed $stored, int $expected ): void {
+		update_option( 'tiparna_tpl_greeting_orders', $stored );
 
-		self::assertSame( $expected, Options::get_int( self::KEY ) );
-	}
-
-	public function test_an_int_that_is_not_a_whole_number_reads_its_default(): void {
-		update_option( Options::GREETING_ORDERS, 'seven' );
-
-		self::assertSame( 1, Options::get_int( Options::GREETING_ORDERS ) );
+		self::assertSame( $expected, Options::get_int( 'tiparna_tpl_greeting_orders' ) );
 	}
 
 	#[DataProvider( 'stored_strings' )]
 	public function test_a_string_reads_a_stored_string_or_the_empty_string( mixed $stored, string $expected ): void {
-		update_option( self::KEY, $stored );
+		update_option( 'tiparna_tpl_greeting', $stored );
 
-		self::assertSame( $expected, Options::get_string( self::KEY ) );
+		self::assertSame( $expected, Options::get_string( 'tiparna_tpl_greeting' ) );
 	}
 
 	public function test_a_string_without_a_stored_value_reads_as_empty_and_untranslated(): void {
-		delete_option( Options::GREETING );
+		delete_option( 'tiparna_tpl_greeting' );
 		$translate = static fn (): string => self::TRANSLATION;
 		add_filter( 'gettext_' . Plugin::SLUG, $translate );
 
 		try {
-			self::assertSame( '', Options::get_string( Options::GREETING ) );
+			self::assertSame( '', Options::get_string( 'tiparna_tpl_greeting' ) );
 		} finally {
 			remove_filter( 'gettext_' . Plugin::SLUG, $translate );
 		}

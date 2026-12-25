@@ -58,12 +58,13 @@ final class Settings implements ComponentInterface, SettingsTabDefinitionInterfa
 				'id'    => Plugin::PREFIX . '_data_options',
 				'title' => __( 'Data', 'tiparna-plugin-template' ),
 			),
-			array(
-				'type'    => 'checkbox',
-				'id'      => Options::DELETE_DATA,
-				'title'   => __( 'Remove all data on uninstallation', 'tiparna-plugin-template' ),
-				'desc'    => __( 'Delete the plugin\'s data when it is uninstalled, so it must be configured again if it is installed later', 'tiparna-plugin-template' ),
-				'default' => Options::DEFAULTS[ Options::DELETE_DATA ],
+			Options::prepare_field(
+				array(
+					'type'  => 'checkbox',
+					'id'    => Options::DELETE_DATA,
+					'title' => __( 'Remove all data on uninstallation', 'tiparna-plugin-template' ),
+					'desc'  => __( 'Delete the plugin\'s data when it is uninstalled, so it must be configured again if it is installed later', 'tiparna-plugin-template' ),
+				)
 			),
 			array(
 				'type' => 'sectionend',

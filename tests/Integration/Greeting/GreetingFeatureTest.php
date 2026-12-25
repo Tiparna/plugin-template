@@ -16,15 +16,15 @@ final class GreetingFeatureTest extends TestCase {
 	use OrderStorageTrait;
 	use RestoresOptionsTrait;
 
-	protected const array OPTIONS = array( Options::GREETING_ENABLED, Options::GREETING, Options::GREETING_ORDERS );
+	protected const array OPTIONS = array( 'tiparna_tpl_greeting_enabled', 'tiparna_tpl_greeting', 'tiparna_tpl_greeting_orders' );
 
 	#[RunInSeparateProcess]
 	public function test_with_the_greeting_switched_on_the_boot_greets_a_customer_on_the_account_dashboard(): void {
 		require_once ABSPATH . 'wp-admin/includes/user.php';
 		add_filter( 'pre_wp_mail', '__return_false' ); // A completed order emails its customer, and the mailer's stderr fails a row in a separate process.
-		update_option( Options::GREETING_ENABLED, 'yes' );
-		update_option( Options::GREETING, 'Welcome back.' );
-		update_option( Options::GREETING_ORDERS, '1' );
+		update_option( 'tiparna_tpl_greeting_enabled', 'yes' );
+		update_option( 'tiparna_tpl_greeting', 'Welcome back.' );
+		update_option( 'tiparna_tpl_greeting_orders', '1' );
 		$customer = wp_insert_user(
 			array(
 				'user_login' => Plugin::PREFIX . '_customer_' . wp_generate_password( 8, false ),

@@ -18,7 +18,7 @@ final class MigrationsTest extends TestCase {
 
 	protected const string REVISION = Plugin::PREFIX . '_revision';
 
-	protected const array OPTIONS = array( Options::GREETING_ENABLED, Options::GREETING, Options::GREETING_ORDERS, Options::DELETE_DATA );
+	protected const array OPTIONS = array( 'tiparna_tpl_greeting_enabled', 'tiparna_tpl_greeting', 'tiparna_tpl_greeting_orders', Options::DELETE_DATA );
 
 	#[After]
 	protected function restore_the_revision(): void {
@@ -29,7 +29,7 @@ final class MigrationsTest extends TestCase {
 	#[RunInSeparateProcess]
 	public function test_the_runner_brings_a_new_site_to_revision_one_with_every_default_autoloaded(): void {
 		global $wpdb;
-		self::assertEqualsCanonicalizing( \array_keys( Options::DEFAULTS ), self::OPTIONS, 'OPTIONS lists every key in Options::DEFAULTS.' );
+		self::assertEqualsCanonicalizing( \array_keys( Options::get_defaults() ), self::OPTIONS, 'OPTIONS lists every setting in Options::SETTINGS.' );
 		foreach ( self::OPTIONS as $key ) {
 			delete_option( $key );
 		}
@@ -39,20 +39,20 @@ final class MigrationsTest extends TestCase {
 		tiparna_tpl_plugin()->migrations?->run();
 
 		self::assertSame( 1, MigrationRunner::get_revision( self::REVISION ) );
-		foreach ( Options::DEFAULTS as $key => $default ) {
+		foreach ( Options::get_defaults() as $key => $default ) {
 			self::assertSame( $default, get_option( $key ) );
 			self::assertSame( 'on', $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", $key ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads the stored autoload flag.
 		}
 	}
 
 	public function test_the_first_step_keeps_the_values_a_site_stored(): void {
-		update_option( Options::GREETING_ENABLED, 'yes' );
-		update_option( Options::GREETING_ORDERS, '5' );
+		update_option( 'tiparna_tpl_greeting_enabled', 'yes' );
+		update_option( 'tiparna_tpl_greeting_orders', '5' );
 
 		Migrations::get_steps()[0]();
 
-		self::assertSame( 'yes', get_option( Options::GREETING_ENABLED ) );
-		self::assertSame( '5', get_option( Options::GREETING_ORDERS ) );
+		self::assertSame( 'yes', get_option( 'tiparna_tpl_greeting_enabled' ) );
+		self::assertSame( '5', get_option( 'tiparna_tpl_greeting_orders' ) );
 	}
 
 	public function test_the_first_step_throws_when_a_default_cannot_be_stored(): void {

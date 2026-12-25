@@ -21,7 +21,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 	use RestoresOptionsTrait;
 	use RunsRequestsTrait;
 
-	protected const array OPTIONS = array( Options::GREETING_ENABLED, Options::GREETING, Options::GREETING_ORDERS );
+	protected const array OPTIONS = array( 'tiparna_tpl_greeting_enabled', 'tiparna_tpl_greeting', 'tiparna_tpl_greeting_orders' );
 
 	protected const string TRANSLATION = 'Translated greeting';
 
@@ -57,7 +57,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 		self::assertIsInt( $customer );
 		$this->customer = $customer;
 		wp_set_current_user( $customer );
-		update_option( Options::GREETING_ENABLED, 'yes' );
+		update_option( 'tiparna_tpl_greeting_enabled', 'yes' );
 	}
 
 	#[After]
@@ -80,8 +80,8 @@ final class AccountDashboardGreetingTest extends TestCase {
 
 	#[DataProvider( 'decisions' )]
 	public function test_the_decision_function_and_the_greeting_give_one_answer( string $enabled, string $set, int $paid, mixed $listener, bool $expected ): void {
-		update_option( Options::GREETING_ENABLED, $enabled );
-		update_option( Options::GREETING_ORDERS, $set );
+		update_option( 'tiparna_tpl_greeting_enabled', $enabled );
+		update_option( 'tiparna_tpl_greeting_orders', $set );
 		$this->create_orders( $paid );
 		$decide = static fn (): mixed => $listener;
 		if ( ! \is_null( $listener ) ) {
@@ -97,7 +97,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 	}
 
 	public function test_a_listener_receives_whether_the_paid_orders_reach_the_set_number_and_the_customer(): void {
-		update_option( Options::GREETING_ORDERS, '2' );
+		update_option( 'tiparna_tpl_greeting_orders', '2' );
 		$this->create_orders( 1 );
 		$received = array();
 		$record   = static function ( bool $shown, \WP_User $customer ) use ( &$received ): bool {
@@ -116,7 +116,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 	}
 
 	public function test_a_user_id_that_names_no_user_is_never_greeted(): void {
-		update_option( Options::GREETING_ORDERS, '1' );
+		update_option( 'tiparna_tpl_greeting_orders', '1' );
 		$this->create_orders( 1 );
 		$this->create_order( array( 'status' => 'completed' ) );
 		wp_delete_user( $this->customer );
@@ -140,7 +140,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 	public function test_the_decision_answers_no_until_the_plugin_has_booted(): void {
 		global $wp_actions;
 
-		update_option( Options::GREETING_ORDERS, '1' );
+		update_option( 'tiparna_tpl_greeting_orders', '1' );
 		$this->create_orders( 1 );
 		$asked  = 0;
 		$listen = static function () use ( &$asked ): bool {
@@ -224,8 +224,8 @@ final class AccountDashboardGreetingTest extends TestCase {
 	}
 
 	public function test_a_customer_whose_orders_reach_the_set_number_is_greeted_as_text(): void {
-		update_option( Options::GREETING, 'Hi & <b>welcome</b>' );
-		update_option( Options::GREETING_ORDERS, '2' );
+		update_option( 'tiparna_tpl_greeting', 'Hi & <b>welcome</b>' );
+		update_option( 'tiparna_tpl_greeting_orders', '2' );
 		$this->create_orders( 2 );
 
 		$notice = \Dom\HTMLDocument::createFromString( '<!DOCTYPE html><html><body>' . $this->print() . '</body></html>', \LIBXML_NOERROR )->querySelector( '[role="status"]' );
@@ -238,7 +238,7 @@ final class AccountDashboardGreetingTest extends TestCase {
 	#[DataProvider( 'storages' )]
 	public function test_paid_orders_count_towards_the_set_number_on_every_order_storage( bool $hpos, bool $sync ): void {
 		$this->use_storage( $hpos, $sync );
-		update_option( Options::GREETING_ORDERS, '2' );
+		update_option( 'tiparna_tpl_greeting_orders', '2' );
 		$this->create_orders( 1 );
 		$this->create_orders( 1, 'failed' );
 
@@ -250,8 +250,8 @@ final class AccountDashboardGreetingTest extends TestCase {
 	}
 
 	public function test_an_empty_greeting_prints_its_translated_default(): void {
-		update_option( Options::GREETING, '' );
-		update_option( Options::GREETING_ORDERS, '1' );
+		update_option( 'tiparna_tpl_greeting', '' );
+		update_option( 'tiparna_tpl_greeting_orders', '1' );
 		$this->create_orders( 1 );
 		$translate = static fn (): string => self::TRANSLATION;
 		add_filter( 'gettext_' . Plugin::SLUG, $translate );
