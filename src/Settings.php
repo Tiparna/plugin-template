@@ -4,8 +4,8 @@ namespace Tiparna\PluginTemplate;
 
 use Tiparna\PluginTemplate\Greeting\GreetingSettings;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTabDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -15,7 +15,7 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Setting\Settings
  * @since   1.0.0
  * @version 1.0.0
  */
-final class Settings implements ComponentInterface, SectionFieldsDefinitionInterface {
+final class Settings implements ComponentInterface, SettingsTabDefinitionInterface {
 	// region INHERITED METHODS
 
 	/**
@@ -26,7 +26,21 @@ final class Settings implements ComponentInterface, SectionFieldsDefinitionInter
 	 */
 	#[\Override]
 	public function register_hooks(): void {
-		add_filter( 'woocommerce_get_settings_pages', array( $this, 'add_settings_tab' ) );
+		new SettingsTab( Plugin::PREFIX, $this )->register_hooks();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 */
+	#[\Override]
+	public function get_settings_tab( string $tab_id ): array {
+		return array(
+			'label'    => __( 'Tiparna Plugin Template', 'tiparna-plugin-template' ),
+			'sections' => array( '' => __( 'General', 'tiparna-plugin-template' ) ),
+		);
 	}
 
 	/**
@@ -56,32 +70,6 @@ final class Settings implements ComponentInterface, SectionFieldsDefinitionInter
 				'id'   => Plugin::PREFIX . '_data_options',
 			),
 		);
-	}
-
-	// endregion
-
-	// region HOOKS
-
-	/**
-	 * Adds the plugin's settings tab, which WooCommerce's settings page class must exist to construct.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @param   array<int, \WC_Settings_Page> $pages The settings tabs.
-	 *
-	 * @return  array<int, \WC_Settings_Page>
-	 */
-	public function add_settings_tab( array $pages ): array {
-		$pages[] = new SettingsTab(
-			Plugin::PREFIX,
-			array(
-				'label'    => __( 'Tiparna Plugin Template', 'tiparna-plugin-template' ),
-				'sections' => array( '' => __( 'General', 'tiparna-plugin-template' ) ),
-			),
-			$this
-		);
-		return $pages;
 	}
 
 	// endregion

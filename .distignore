@@ -50,4 +50,5 @@ auth.json
 CHANGELOG.md
 README.md
 README.scaffold.md
+infection.integration.json
 docs/

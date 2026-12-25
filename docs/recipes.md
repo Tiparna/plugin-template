@@ -11,7 +11,9 @@ These are the changes most plugins built from this template make, each as the fi
 - [A product data tab](#a-product-data-tab)
 - [A form on an edit screen](#a-form-on-an-edit-screen)
 - [A section on WooCommerce's Payments tab](#a-section-on-woocommerces-payments-tab)
+- [A stored choice that is no longer on offer](#a-stored-choice-that-is-no-longer-on-offer)
 - [Recurring jobs](#recurring-jobs)
+- [A cached answer](#a-cached-answer)
 - [Rewrite rules after activation](#rewrite-rules-after-activation)
 - [A script module](#a-script-module)
 - [A decision another plugin asks about](#a-decision-another-plugin-asks-about)
@@ -20,6 +22,7 @@ These are the changes most plugins built from this template make, each as the fi
 - [An extensible concept](#an-extensible-concept)
 - [Renaming a public hook](#renaming-a-public-hook)
 - [Retiring an @api function or constant](#retiring-an-api-function-or-constant)
+- [A need beyond the headers](#a-need-beyond-the-headers)
 - [Distribution through wordpress.org](#distribution-through-wordpressorg)
 - [Without WooCommerce](#without-woocommerce)
 
@@ -278,7 +281,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 	);
 ```
 
-2. Add the field to its feature's fields class, here `src/Greeting/GreetingSettings.php`. Its `default` reads `DEFAULTS`, and a number field states its bounds in `custom_attributes`, with a `min` beside any `step`, since the browser and the save both count the steps from it:
+2. Add the field to its feature's fields class, here `src/Greeting/GreetingSettings.php`. Its `default` reads `DEFAULTS`, and a number field states its bounds in `custom_attributes`, from constants it adds to the class that reads the setting, as that class has `MIN_ORDERS`, with a `min` beside any `step`, since the browser and the save both count the steps from it:
 
 ```php
 			array(
@@ -289,7 +292,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 				'default'           => Options::DEFAULTS[ Options::GREETING_DAYS ],
 				'placeholder'       => Options::DEFAULTS[ Options::GREETING_DAYS ],
 				'custom_attributes' => array(
-					'min'  => '1',
+					'min'  => (string) AccountDashboardGreeting::MIN_DAYS,
 					'step' => '1',
 				),
 			),
@@ -300,7 +303,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 - `Settings` keeps the WooCommerce tab's plugin-level fields, such as the consent to delete data, and spreads in the fields each feature's fields class returns. A fields class is final, with a protected constructor and a public static `get_settings_fields()`, as `GreetingSettings` is.
 - A feature gated on another plugin spreads its fields only while that plugin is active; its keys and defaults stay on `Options`, so its settings are still stored and uninstalled.
 
-3. Read the setting through `Options`' typed readers, such as `Options::get_int( Options::GREETING_DAYS )`, which return the default while nothing valid is stored.
+3. Read the setting through `Options`' typed readers, such as `Options::get_int( Options::GREETING_DAYS )`, which return the default while nothing valid is stored. The save alone holds a number to its field's bounds, so the code that decides with one brings it inside them, from the same constants, as `\max( self::MIN_DAYS, Options::get_int( Options::GREETING_DAYS ) )`.
 
 4. In the release that adds the setting, append `self::add_settings( ... )` to `Migrations::get_steps()`, after the release's rename steps, so that existing sites store the new default, and append a list with the setting's name to `SEEDED_SETTINGS` in the Unit `MigrationsTest`. Until the plugin's first release, the first step stores the default already, so the name joins the last list.
 
@@ -320,6 +323,7 @@ Each value the plugin stores is one of these kinds, the first that fits, and eac
 	}
 ```
 
+- **An answer that is slow to work out** goes in one of core's caches, as [A cached answer](#a-cached-answer) shows.
 - **A marker that only spares repeated work for a while** is a transient with an expiry, its name a constant on the class that sets it, which the footprint's `_transient_` prefixes cover, as the recurring-jobs recipe's repair gate is.
 
 No setting is written through `OptionRows`, whose writes take a row out of autoload.
@@ -577,7 +581,7 @@ final class ProductData implements ComponentInterface, ProductDataTabDefinitionI
 						array(
 							'type'  => 'text',
 							'id'    => self::BOX,
-							'label' => __( 'Box', 'tiparna-plugin-template' ),
+							'title' => __( 'Box', 'tiparna-plugin-template' ),
 						),
 					),
 				),
@@ -756,6 +760,12 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 			}
 		}
 
+		// The form posts only the choices it shows, so a save would drop a stored method whose plugin is inactive.
+		foreach ( Options::get_list( Options::PAYMENT_METHODS ) as $id ) {
+			/* translators: %s: The payment method's id. */
+			$methods[ $id ] ??= \sprintf( __( '%s (not available)', 'tiparna-plugin-template' ), $id );
+		}
+
 		return array(
 			array(
 				'type'  => 'title',
@@ -774,7 +784,6 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 				'id'      => Options::PAYMENT_METHODS,
 				'title'   => __( 'Payment methods', 'tiparna-plugin-template' ),
 				'desc'    => __( 'Add the note only to orders paid with these methods', 'tiparna-plugin-template' ),
-				'class'   => 'wc-enhanced-select',
 				'options' => $methods,
 				'default' => Options::DEFAULTS[ Options::PAYMENT_METHODS ],
 			),
@@ -851,7 +860,11 @@ WooCommerce stores each field in its own option under its id, flat rather than i
 	}
 ```
 
-WooCommerce's save drops a multiselect key of `'0'` or `''`, so each key stays truthy, as gateway ids are.
+WooCommerce's save drops a multiselect key of `'0'` or `''`, so each key stays truthy, as gateway ids are. The multiselect stays the browser's own control, since the one that WooCommerce's `wc-enhanced-select` class puts in its place has no label and fails the end-to-end suite's accessibility test.
+
+## A stored choice that is no longer on offer
+
+A form posts only the choices it shows, so a save drops a stored choice that has left the list, without a word to whoever saves. Wherever a list can change by itself, such as with the active plugins or a remote call, its field adds each stored choice that is missing, marked as not available, as the `foreach` over `Options::PAYMENT_METHODS` in [A section on WooCommerce's Payments tab](#a-section-on-woocommerces-payments-tab) does. The admin then sees the choice and removes it by hand. A list the plugin's own code fixes needs none of this: the release that takes a choice out of it replaces the stored one in a step of `Migrations::get_steps()`.
 
 ## Recurring jobs
 
@@ -866,9 +879,9 @@ namespace Tiparna\PluginTemplate;
 
 use Tiparna\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\Recurrence;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\ScheduledHook;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\Recurrence;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\ScheduledHook;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\SchedulerInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -996,9 +1009,100 @@ final class Pruning implements ComponentInterface {
 ```
 
 Then:
-- Add `Pruning::HOOK` to `cron_hooks` in `Plugin::FOOTPRINT`. Deactivation unschedules every hook there through the plugin's scheduler, and uninstall clears WP-Cron's copies, while Action Scheduler's are in the footprint's `as_groups` already.
+- Add `Pruning::HOOK` to `scheduled_hooks` in `Plugin::FOOTPRINT`, which deactivation and uninstall both unschedule, whichever scheduler holds the job.
 - Delete the repair gate's transient on activation, so the next request ensures the jobs: register an activation closure in `functions.php` beside the deactivation hook, as the rewrite-rules recipe shows, that calls `delete_transient( Pruning::ENSURED )`. The footprint's `_transient_` prefixes already cover the transient. A plugin that also takes the rewrite-rules recipe keeps one activation closure that does both.
+- Write to customers, such as by email, only where `wp_get_environment_type()` is `production`, and return from the callback elsewhere, so a copy of a live shop mails nobody. WordPress takes a site for production until its configuration says otherwise, so the copy has to say so.
 - Change an interval in code only: `ensure_recurring()` replaces a schedule whose interval differs on the next pass of the repair gate. A "run now" schedules the same hook with an argument that sets it apart, or calls `prune()` directly.
+
+A job that belongs to a feature the site can switch off goes with the feature. A component behind a closed gate is never built, so it cannot remove the job, which Action Scheduler then runs without a callback and logs as failed. List the job's component in `Plugin::COMPONENTS`, outside the feature's gate, and have it ask the setting on each pass and when the setting changes:
+
+```php
+	public function register_hooks(): void {
+		// ...
+		add_action( 'update_option_' . Options::PRUNING_ENABLED, array( $this, 'ensure_schedule' ) );
+	}
+
+	// ...
+
+	public function ensure_schedule(): void {
+		if ( ! Options::get_bool( Options::PRUNING_ENABLED ) ) {
+			$this->scheduler->unschedule_hook( self::HOOK ); // The next pass tries again where this fails.
+			return;
+		}
+
+		// ...
+	}
+```
+
+## A cached answer
+
+Cache an answer that measuring shows to be slow, that is read often and that changes seldom; WordPress and WooCommerce already cache the objects, options and metadata they load. Core has two caches with the same methods:
+
+- **`TransientCache`** keeps an answer between requests on every site, in the options table or, where the site has one, in its persistent object cache. It is for an answer slow in itself, such as a count over many orders or a remote call.
+- **`ObjectCache`** keeps an answer between requests only in a persistent object cache, and elsewhere until the request ends. It is for many small answers, each too cheap for a row in the options table, such as one per row of a list screen.
+
+A component keeps its cache in a property and builds it from the plugin's identity and a region, which names the cache within the plugin. The footprint's prefixes already cover what it stores:
+
+```php
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Caching\TransientCache;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
+
+// ...
+
+	public function __construct( PluginIdentity $identity ) {
+		$this->cache = new TransientCache( $identity, 'record_count' );
+	}
+
+	// ...
+
+	public function register_hooks(): void {
+		add_action( 'tiparna_plugin_template/record/stored', array( $this, 'forget_count' ), 10, 2 );
+	}
+
+	// ...
+
+	/**
+	 * Returns the number of a customer's records.
+	 *
+	 * @since   1.1.0
+	 * @version 1.1.0
+	 *
+	 * @param   int $customer_id The customer's user id.
+	 *
+	 * @return  int
+	 */
+	public function get_count( int $customer_id ): int {
+		$key   = (string) $customer_id;
+		$count = $this->cache->get( $key );
+		if ( ! \is_int( $count ) ) {
+			$count = $this->count_records( $customer_id );
+			$this->cache->set( $key, $count, DAY_IN_SECONDS );
+		}
+
+		return $count;
+	}
+
+	// ...
+
+	/**
+	 * Forgets a customer's count once a record of theirs is stored.
+	 *
+	 * @since   1.1.0
+	 * @version 1.1.0
+	 *
+	 * @param   int $record_id   The record's id.
+	 * @param   int $customer_id The customer's user id.
+	 *
+	 * @return  void
+	 */
+	public function forget_count( int $record_id, int $customer_id ): void {
+		$this->cache->delete( (string) $customer_id );
+	}
+```
+
+- The key names everything the answer depends on, such as the customer, and the language where the answer holds translated text. It holds none of `{}()/\@:`.
+- The lifetime is the longest that a wrong answer may show, since some changes reach no hook, such as a write straight to the database. Without one, `TransientCache` keeps an answer for a day and `ObjectCache` until the object cache drops it.
+- Forget an answer on the action that reports the change, the plugin's own or WooCommerce's, with `delete()` for one key and `clear()` for the whole region. A request that was working the answer out during a `delete()` still stores the old one, while `clear()` keeps that out too, so use `clear()` where a wrong answer does harm.
 
 ## Rewrite rules after activation
 
@@ -1064,7 +1168,7 @@ A decision is the usual first entry. `includes/greeting.php` declares `tiparna_t
 
 ## A filter at a decision point
 
-Where other plugins should be able to change what the plugin decides, apply a filter at that decision and pass it the object the decision is for, so a listener changes only the cases it means. `AccountDashboardGreeting::should_show()` decides through a filter once it has counted the customer's paid orders:
+Where other plugins should be able to change what the plugin decides, apply a filter at that decision and pass it the object the decision is for, so a listener changes only the cases it means. Without the filter, other code would have to remove the component's callback, which it cannot do reliably, since it has no supported way to the component, and which a rename breaks without an error. `AccountDashboardGreeting::should_show()` decides through a filter once it has counted the customer's paid orders:
 
 ```php
 		/**
@@ -1267,11 +1371,36 @@ const TIPARNA_TPL_LIMIT = 10;
 3. Add a changelog fragment with `composer changelog:add` that names the old symbol and its replacement, with a minor significance and the Deprecated type.
 4. In the next major, delete it, with a major fragment that names it as removed.
 
+## A need beyond the headers
+
+The entry's headers declare the PHP, WordPress and WooCommerce floors and the plugins this one requires. Where the plugin needs more, such as another plugin's version, a PHP extension or a setting, `compose()` in `src/Plugin.php` checks that beside WooCommerce, each need by a name and a condition in plain PHP:
+
+```php
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginRequirements;
+// ...
+
+		if ( ! WooCommerceRequirement::check( $this->identity ) || ! PluginRequirements::check( $this->identity, array( 'PHP extension imagick' => \extension_loaded( 'imagick' ) ) ) ) {
+			return false;
+		}
+```
+
+Where a need is not met, the plugin stays off and a notice names it, untranslated, since WordPress has loaded no translations when the check runs. What a single feature needs goes in its component's `should_load()`, which shows no notice.
+
 ## Distribution through wordpress.org
 
-A plugin listed on wordpress.org gets its updates and its language packs from there, so it drops the GitHub updater's header and adds the directory's `readme.txt`.
+A plugin listed on wordpress.org gets its updates and its language packs from there, and the directory's rules forbid it an updater of its own, so it leaves the GitHub updater out and adds the directory's `readme.txt`.
 
-1. In the entry file, delete the `Update URI` header, which turns the bundled updater inert, the `Tested up to` header, which only that updater reads and Plugin Check refuses beside a `readme.txt`, with `EntryHeadersTest`'s row for it.
+1. In the entry file, delete the `Updater::register()` line, the `Update URI` header, and the `Tested up to` header, which only the updater reads and Plugin Check refuses beside a `readme.txt`, with `EntryHeadersTest`'s row for it. The entry's docblock, `AGENTS.md`, `docs/ARCHITECTURE.md` and `README.md` drop what they say of the updater. In `scoper.inc.php`, leave its class out of `vendor-prefixed/`, which `load.php` allows for:
+
+```php
+$tiparna_tpl_scoper = ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'tiparna/framework-*', 'php-di/php-di' );
+foreach ( $tiparna_tpl_scoper['finders'] as $tiparna_tpl_finder ) {
+	$tiparna_tpl_finder->notPath( 'src/Updater.php' );
+}
+
+return $tiparna_tpl_scoper;
+```
+
 2. Add `readme.txt`, whose `Stable tag` the release checks against the `Version` header, whose floors repeat the entry file's headers, and whose changelog block `composer changelog:write` fills:
 
 ```text
@@ -1348,7 +1477,7 @@ vendor/bin/pronamic-changelog-md-to-wordpress-plugin-readme-txt
 
 A stable version's tag then also deploys the zip and the `.wordpress-org/` assets to the directory's SVN from the `wp-org-release` environment. Create it, store `SVN_USERNAME` and `SVN_PASSWORD` there and only there, limit its deployments to `v*` tags and require a reviewer.
 
-The wordpress.org build runs Plugin Check's full set but for the checks `exclude-checks` names; Plugin Check's `prefixing` and `direct_file_access` stop at PHP 8.4 syntax such as `protected(set)`, which wordpress.org's own scan may meet too. The bundled updater ships inert under `vendor-prefixed/`, which wordpress.org's reviewers may still ask to remove.
+The wordpress.org build runs Plugin Check's full set but for the checks `exclude-checks` names; Plugin Check's `prefixing` and `direct_file_access` stop at PHP 8.4 syntax such as `protected(set)`, which wordpress.org's own scan may meet too.
 
 ## Without WooCommerce
 
@@ -1393,7 +1522,7 @@ register_deactivation_hook(
 
 ```php
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 // ...
 

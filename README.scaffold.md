@@ -29,6 +29,8 @@ Install the dependencies, prefix the framework into `vendor-prefixed/`, build th
 npm run setup
 ```
 
+Composer reads each framework package through GitHub's API, which allows 60 calls an hour without a token, so an install that stops there needs [a GitHub token for Composer](https://getcomposer.org/doc/articles/troubleshooting.md#api-rate-limit-and-oauth-tokens).
+
 wp-env publishes the development site on every network interface, with fixed development credentials, so other devices on the local network can reach it.
 
 Rebuild the blocks and assets on every change:

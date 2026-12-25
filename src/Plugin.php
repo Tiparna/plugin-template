@@ -5,12 +5,12 @@ namespace Tiparna\PluginTemplate;
 use Tiparna\PluginTemplate\Scoped\DI\Container;
 use Tiparna\PluginTemplate\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\Scheduler;
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\SchedulerInterface;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginBoot;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginKernel;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\Scheduler;
-use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\Logging\WooCommerceLogger;
 use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
@@ -67,14 +67,14 @@ final class Plugin {
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @var     array{option_prefixes: list<non-empty-string>, user_meta_site_prefixes: list<non-empty-string>, user_meta_global_prefixes: list<non-empty-string>, network_options: list<non-empty-string>, cron_hooks: list<non-empty-string>, as_groups: list<non-empty-string>}
+	 * @var     array{option_prefixes: list<non-empty-string>, user_meta_site_prefixes: list<non-empty-string>, user_meta_global_prefixes: list<non-empty-string>, network_options: list<non-empty-string>, scheduled_hooks: list<non-empty-string>, as_groups: list<non-empty-string>}
 	 */
 	public const array FOOTPRINT = array(
 		'option_prefixes'           => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
 		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
 		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
 		'network_options'           => array( 'tiparna_tpl_network_notices' ),
-		'cron_hooks'                => array( 'tiparna_plugin_template/migration/run' ),
+		'scheduled_hooks'           => array( 'tiparna_plugin_template/migration/run' ),
 		'as_groups'                 => array( self::PREFIX ),
 	);
 
@@ -109,7 +109,7 @@ final class Plugin {
 	protected(set) ?MigrationRunner $migrations = null;
 
 	/**
-	 * The kernel, once the composition built it, which tells which components loaded and which were gated off.
+	 * The kernel, once the composition built it, which names the components that were gated off.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
