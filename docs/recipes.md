@@ -281,7 +281,7 @@ A setting holds one value per site, which only a settings screen saves. Whatever
 	);
 ```
 
-2. Add the field to its feature's fields class, here `src/Greeting/GreetingSettings.php`. Its `default` reads `DEFAULTS`, and a number field states its bounds in `custom_attributes`, from constants of the class that reads the setting, with a `min` beside any `step`, since the browser and the save both count the steps from it:
+2. Add the field to its feature's fields class, here `src/Greeting/GreetingSettings.php`. Its `default` reads `DEFAULTS`, and a number field states its bounds in `custom_attributes`, from constants it adds to the class that reads the setting, as that class has `MIN_ORDERS`, with a `min` beside any `step`, since the browser and the save both count the steps from it:
 
 ```php
 			array(
@@ -864,7 +864,7 @@ WooCommerce's save drops a multiselect key of `'0'` or `''`, so each key stays t
 
 ## A stored choice that is no longer on offer
 
-A form posts only the choices it shows, so a save drops a stored choice that has left the list, without a word to whoever saves. Wherever a list can change by itself, such as with the active plugins or a remote call, its field adds each stored choice that is missing, marked as not available, as the `foreach` over `Options::PAYMENT_METHODS` in [A section on WooCommerce's Payments tab](#a-section-on-woocommerces-payments-tab) does. The admin then sees the choice and removes it by hand. A list the plugin's own code fixes needs none of this.
+A form posts only the choices it shows, so a save drops a stored choice that has left the list, without a word to whoever saves. Wherever a list can change by itself, such as with the active plugins or a remote call, its field adds each stored choice that is missing, marked as not available, as the `foreach` over `Options::PAYMENT_METHODS` in [A section on WooCommerce's Payments tab](#a-section-on-woocommerces-payments-tab) does. The admin then sees the choice and removes it by hand. A list the plugin's own code fixes needs none of this: the release that takes a choice out of it replaces the stored one in a step of `Migrations::get_steps()`.
 
 ## Recurring jobs
 
