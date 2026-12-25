@@ -25,7 +25,7 @@ final class GreetingFeature implements CompositeComponentInterface, ConditionalC
 	 */
 	#[\Override]
 	public static function should_load(): bool {
-		return Options::get_bool( Options::GREETING_ENABLED );
+		return Options::get_bool( 'tiparna_tpl_greeting_enabled' );
 	}
 
 	/**

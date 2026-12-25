@@ -62,20 +62,17 @@ final class Plugin {
 	);
 
 	/**
-	 * The plugin's stored data by kind, which uninstall and deactivation read.
+	 * The plugin's stored data by kind, which uninstall and deactivation read beside the names the framework adds itself.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @var     array{option_prefixes: list<non-empty-string>, user_meta_site_prefixes: list<non-empty-string>, user_meta_global_prefixes: list<non-empty-string>, network_options: list<non-empty-string>, scheduled_hooks: list<non-empty-string>, as_groups: list<non-empty-string>}
+	 * @var     array{option_prefixes: list<non-empty-string>, user_meta_site_prefixes: list<non-empty-string>, user_meta_global_prefixes: list<non-empty-string>}
 	 */
 	public const array FOOTPRINT = array(
 		'option_prefixes'           => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
 		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
 		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
-		'network_options'           => array( 'tiparna_tpl_network_notices' ),
-		'scheduled_hooks'           => array( 'tiparna_plugin_template/migration/run' ),
-		'as_groups'                 => array( self::PREFIX ),
 	);
 
 	/**

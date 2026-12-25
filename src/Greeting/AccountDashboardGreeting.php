@@ -16,20 +16,6 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\ComponentInterface;
  * @version 1.0.0
  */
 final class AccountDashboardGreeting implements ComponentInterface {
-	// region FIELDS AND CONSTANTS
-
-	/**
-	 * The lowest number of paid orders before the greeting, since a lower one would greet customers without any.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @var     int
-	 */
-	public const int MIN_ORDERS = 1;
-
-	// endregion
-
 	// region MAGIC METHODS
 
 	/**
@@ -100,7 +86,7 @@ final class AccountDashboardGreeting implements ComponentInterface {
 			return false;
 		}
 
-		$threshold = \max( self::MIN_ORDERS, Options::get_int( Options::GREETING_ORDERS ) );
+		$threshold = Options::get_int( 'tiparna_tpl_greeting_orders' );
 		$paid      = wc_get_orders(
 			array(
 				'customer_id' => $user_id,
@@ -139,7 +125,7 @@ final class AccountDashboardGreeting implements ComponentInterface {
 			return;
 		}
 
-		$greeting = Options::get_string( Options::GREETING );
+		$greeting = Options::get_string( 'tiparna_tpl_greeting' );
 		wc_print_notice( esc_html( '' === $greeting ? self::get_default_message() : $greeting ), 'notice', array( Plugin::SLUG => 'greeting' ) );
 	}
 

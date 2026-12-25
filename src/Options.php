@@ -2,13 +2,21 @@
 
 namespace Tiparna\PluginTemplate;
 
+use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Settings\Forms;
+
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Names the plugin's stored settings and their defaults, and reads each setting as its type, guarding the stored value.
+ * Lists the plugin's stored settings by the type each reads as, and reads them.
+ *
+ * PHPStan takes the names a reader accepts from the list, up to 256 for each type, so it reports a misspelled name and a reader of another type.
  *
  * @since   1.0.0
  * @version 1.0.0
+ *
+ * @phpstan-import-type Field from Forms
+ *
+ * @phpstan-type Name key-of<self::SETTINGS['bool']>|key-of<self::SETTINGS['int']>|key-of<self::SETTINGS['string']>
  */
 final class Options {
 	// region FIELDS AND CONSTANTS
@@ -24,50 +32,29 @@ final class Options {
 	public const string DELETE_DATA = 'tiparna_tpl_delete_data';
 
 	/**
-	 * The option that holds the greeting.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @var     string
-	 */
-	public const string GREETING = 'tiparna_tpl_greeting';
-
-	/**
-	 * The option that holds 'yes' where the site greets returning customers on their account dashboard.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @var     string
-	 */
-	public const string GREETING_ENABLED = 'tiparna_tpl_greeting_enabled';
-
-	/**
-	 * The option that holds the number of paid orders a customer needs before the greeting shows.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @var     string
-	 */
-	public const string GREETING_ORDERS = 'tiparna_tpl_greeting_orders';
-
-	/**
-	 * The default of each option, in the form the option stores it.
+	 * Each setting's option by the type it reads as, with its default in the form the option stores it and the limits of a number that has any.
 	 *
 	 * An empty string stands in for a translated default, which the component that shows the option supplies.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @var     array<string, string>
+	 * @var     array{bool: array<string, array{default: 'yes'|'no'}>, int: array<string, array{default: numeric-string, min?: int, max?: int}>, string: array<string, array{default: string}>}
 	 */
-	public const array DEFAULTS = array(
-		self::DELETE_DATA      => 'no',
-		self::GREETING         => '',
-		self::GREETING_ENABLED => 'no',
-		self::GREETING_ORDERS  => '1',
+	public const array SETTINGS = array(
+		'bool'   => array(
+			'tiparna_tpl_greeting_enabled' => array( 'default' => 'no' ),
+			self::DELETE_DATA => array( 'default' => 'no' ), // phpcs:ignore WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned -- The other keys are as long as the plugin's prefix makes them.
+		),
+		'int'    => array(
+			'tiparna_tpl_greeting_orders' => array(
+				'default' => '1',
+				'min'     => 1, // A lower number would greet customers without any paid order.
+			),
+		),
+		'string' => array(
+			'tiparna_tpl_greeting' => array( 'default' => '' ),
+		),
 	);
 
 	// endregion
@@ -87,50 +74,87 @@ final class Options {
 	// region METHODS
 
 	/**
-	 * Returns an option as a boolean, which reads checkbox values such as 'yes' and 'no'.
+	 * Returns whether a setting is on, or its default where its option holds neither yes nor no.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @param   string $key The option's key.
+	 * @param   key-of<self::SETTINGS['bool']> $name The setting's option.
 	 *
 	 * @return  bool
 	 */
-	public static function get_bool( string $key ): bool {
-		$default = self::DEFAULTS[ $key ] ?? null;
-		return \filter_var( get_option( $key, $default ), \FILTER_VALIDATE_BOOL, \FILTER_NULL_ON_FAILURE ) ?? \filter_var( $default, \FILTER_VALIDATE_BOOL );
+	public static function get_bool( string $name ): bool {
+		$default = self::SETTINGS['bool'][ $name ]['default'];
+		return \filter_var( get_option( $name, $default ), \FILTER_VALIDATE_BOOL, \FILTER_NULL_ON_FAILURE ) ?? \filter_var( $default, \FILTER_VALIDATE_BOOL );
 	}
 
 	/**
-	 * Returns an option as an integer.
+	 * Returns a setting's number within its limits, or its default where its option holds no whole number.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @param   string $key The option's key.
+	 * @param   key-of<self::SETTINGS['int']> $name The setting's option.
 	 *
 	 * @return  int
 	 */
-	public static function get_int( string $key ): int {
-		$default = self::DEFAULTS[ $key ] ?? null;
-		return \filter_var( get_option( $key, $default ), \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE ) ?? \filter_var( $default, \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE ) ?? 0;
+	public static function get_int( string $name ): int {
+		$setting = self::SETTINGS['int'][ $name ] + array(
+			'min' => \PHP_INT_MIN,
+			'max' => \PHP_INT_MAX,
+		);
+		$number  = \filter_var( get_option( $name, $setting['default'] ), \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE ) ?? (int) $setting['default'];
+
+		return \min( \max( $number, $setting['min'] ), $setting['max'] );
 	}
 
 	/**
-	 * Returns an option as a string, or its default, or an empty string, where no string is stored.
+	 * Returns a setting's text, or its default where its option holds none.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @param   string $key The option's key.
+	 * @param   key-of<self::SETTINGS['string']> $name The setting's option.
 	 *
 	 * @return  string
 	 */
-	public static function get_string( string $key ): string {
-		$default = self::DEFAULTS[ $key ] ?? null;
-		$stored  = get_option( $key, $default );
+	public static function get_string( string $name ): string {
+		$default = self::SETTINGS['string'][ $name ]['default'];
+		$text    = get_option( $name, $default );
 
-		return \is_string( $stored ) ? $stored : ( \is_string( $default ) ? $default : '' );
+		return \is_string( $text ) ? $text : $default;
+	}
+
+	/**
+	 * Returns each setting's default in the form its option stores it, by option.
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 *
+	 * @return  array<Name, string>
+	 */
+	public static function get_defaults(): array {
+		return \array_map( static fn ( array $setting ): string => $setting['default'], \array_merge( ...\array_values( self::SETTINGS ) ) );
+	}
+
+	/**
+	 * Returns a setting's field with what the list holds: its default and, for a number, its limits, the step of a whole number and the default as placeholder, since an emptied number reads as its default.
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 *
+	 * @param   Field&array{id: Name} $field The field, whose id is the setting's option.
+	 *
+	 * @return  Field
+	 */
+	public static function prepare_field( array $field ): array {
+		$number = self::SETTINGS['int'][ $field['id'] ] ?? null;
+		if ( ! \is_null( $number ) ) {
+			$field['custom_attributes'] = \array_diff_key( $number, array( 'default' => null ) ) + array( 'step' => 1 ) + ( $field['custom_attributes'] ?? array() );
+			$field['placeholder']     ??= $number['default'];
+		}
+
+		return array( 'default' => \array_column( self::SETTINGS, $field['id'] )[0]['default'] ) + $field;
 	}
 
 	// endregion

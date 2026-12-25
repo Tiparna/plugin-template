@@ -16,7 +16,7 @@ use Tiparna\PluginTemplate\Tests\Support\RestoresOptionsTrait;
 final class SettingsTest extends TestCase {
 	use RestoresOptionsTrait;
 
-	protected const array OPTIONS = array( Options::GREETING_ENABLED, Options::GREETING, Options::GREETING_ORDERS, Options::DELETE_DATA );
+	protected const array OPTIONS = array( 'tiparna_tpl_greeting_enabled', 'tiparna_tpl_greeting', 'tiparna_tpl_greeting_orders', Options::DELETE_DATA );
 
 	protected static \WC_Settings_Page $tab;
 
@@ -53,32 +53,32 @@ final class SettingsTest extends TestCase {
 		$form = $this->render();
 
 		self::assertSame( 'Tiparna Plugin Template', self::$tab->get_label() );
-		self::assertFalse( $form->getElementById( Options::GREETING_ENABLED )?->hasAttribute( 'checked' ) );
-		self::assertSame( '', $form->getElementById( Options::GREETING )?->getAttribute( 'value' ) );
-		self::assertSame( AccountDashboardGreeting::get_default_message(), $form->getElementById( Options::GREETING )?->getAttribute( 'placeholder' ) );
-		self::assertSame( '1', $form->getElementById( Options::GREETING_ORDERS )?->getAttribute( 'value' ) );
-		self::assertSame( '1', $form->getElementById( Options::GREETING_ORDERS )?->getAttribute( 'min' ) );
-		self::assertSame( '1', $form->getElementById( Options::GREETING_ORDERS )?->getAttribute( 'placeholder' ) );
+		self::assertFalse( $form->getElementById( 'tiparna_tpl_greeting_enabled' )?->hasAttribute( 'checked' ) );
+		self::assertSame( '', $form->getElementById( 'tiparna_tpl_greeting' )?->getAttribute( 'value' ) );
+		self::assertSame( AccountDashboardGreeting::get_default_message(), $form->getElementById( 'tiparna_tpl_greeting' )?->getAttribute( 'placeholder' ) );
+		self::assertSame( '1', $form->getElementById( 'tiparna_tpl_greeting_orders' )?->getAttribute( 'value' ) );
+		self::assertSame( '1', $form->getElementById( 'tiparna_tpl_greeting_orders' )?->getAttribute( 'min' ) );
+		self::assertSame( '1', $form->getElementById( 'tiparna_tpl_greeting_orders' )?->getAttribute( 'placeholder' ) );
 		self::assertFalse( $form->getElementById( Options::DELETE_DATA )?->hasAttribute( 'checked' ) );
 	}
 
 	// WooCommerce stores each field's default whenever its own version changes, so a default other than the seeded one would win or lose by which write runs first.
-	public function test_each_field_defaults_to_the_value_the_migrations_seed(): void {
-		$fields = \array_filter( self::$tab->get_settings_for_section( '' ), static fn ( array $field ): bool => ! \in_array( $field['type'], array( 'title', 'sectionend' ), true ) );
+	public function test_the_tab_has_a_field_for_each_setting_with_the_default_the_migrations_seed(): void {
+		$fields   = \array_filter( self::$tab->get_settings_for_section( '' ), static fn ( array $field ): bool => ! \in_array( $field['type'], array( 'title', 'sectionend' ), true ) );
+		$defaults = \array_column( $fields, 'default', 'id' );
+		$seeded   = Options::get_defaults();
+		\ksort( $defaults );
+		\ksort( $seeded );
 
-		self::assertNotSame( array(), $fields );
-		foreach ( $fields as $field ) {
-			self::assertArrayHasKey( $field['id'], Options::DEFAULTS );
-			self::assertSame( Options::DEFAULTS[ $field['id'] ], $field['default'] ?? null, "The field {$field['id']} defaults to another value than Options::DEFAULTS holds." );
-		}
+		self::assertSame( $seeded, $defaults );
 	}
 
 	public function test_a_save_that_leaves_the_message_untouched_stores_no_translated_text(): void {
-		delete_option( Options::GREETING );
+		delete_option( 'tiparna_tpl_greeting' );
 
-		$this->save( array( Options::GREETING => $this->render()->getElementById( Options::GREETING )?->getAttribute( 'value' ) ) );
+		$this->save( array( 'tiparna_tpl_greeting' => $this->render()->getElementById( 'tiparna_tpl_greeting' )?->getAttribute( 'value' ) ) );
 
-		self::assertSame( '', get_option( Options::GREETING ) );
+		self::assertSame( '', get_option( 'tiparna_tpl_greeting' ) );
 	}
 
 	public function test_the_uninstall_consent_round_trips_through_woocommerces_save(): void {
@@ -96,22 +96,22 @@ final class SettingsTest extends TestCase {
 
 	#[DataProvider( 'invalid_order_counts' )]
 	public function test_an_order_count_that_is_not_a_whole_number_of_at_least_one_keeps_the_stored_count( string $posted, string $reason ): void {
-		update_option( Options::GREETING_ORDERS, '4' );
+		update_option( 'tiparna_tpl_greeting_orders', '4' );
 
-		$this->save( array( Options::GREETING_ORDERS => $posted ) );
+		$this->save( array( 'tiparna_tpl_greeting_orders' => $posted ) );
 
-		self::assertSame( '4', get_option( Options::GREETING_ORDERS ) );
+		self::assertSame( '4', get_option( 'tiparna_tpl_greeting_orders' ) );
 		self::assertSame( array( "Orders before the greeting was not saved and keeps its previous value. The other changes were saved. $reason" ), $this->errors() );
 	}
 
 	public function test_an_emptied_order_count_reads_as_the_default_its_placeholder_shows(): void {
-		update_option( Options::GREETING_ORDERS, '4' );
+		update_option( 'tiparna_tpl_greeting_orders', '4' );
 
-		$this->save( array( Options::GREETING_ORDERS => '' ) );
-		$control = $this->render()->getElementById( Options::GREETING_ORDERS );
+		$this->save( array( 'tiparna_tpl_greeting_orders' => '' ) );
+		$control = $this->render()->getElementById( 'tiparna_tpl_greeting_orders' );
 
-		self::assertSame( '', get_option( Options::GREETING_ORDERS ) );
-		self::assertSame( 1, Options::get_int( Options::GREETING_ORDERS ) );
+		self::assertSame( '', get_option( 'tiparna_tpl_greeting_orders' ) );
+		self::assertSame( 1, Options::get_int( 'tiparna_tpl_greeting_orders' ) );
 		self::assertSame( array(), $this->errors() );
 		self::assertSame( '', $control?->getAttribute( 'value' ) );
 		self::assertSame( '1', $control?->getAttribute( 'placeholder' ) );

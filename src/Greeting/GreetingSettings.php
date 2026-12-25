@@ -47,32 +47,30 @@ final class GreetingSettings {
 				'title' => __( 'Greeting', 'tiparna-plugin-template' ),
 				'desc'  => __( 'Greets returning customers on their account dashboard.', 'tiparna-plugin-template' ),
 			),
-			array(
-				'type'    => 'checkbox',
-				'id'      => Options::GREETING_ENABLED,
-				'title'   => __( 'Show the greeting', 'tiparna-plugin-template' ),
-				'desc'    => __( 'Greet returning customers', 'tiparna-plugin-template' ),
-				'default' => Options::DEFAULTS[ Options::GREETING_ENABLED ],
+			Options::prepare_field(
+				array(
+					'type'  => 'checkbox',
+					'id'    => 'tiparna_tpl_greeting_enabled',
+					'title' => __( 'Show the greeting', 'tiparna-plugin-template' ),
+					'desc'  => __( 'Greet returning customers', 'tiparna-plugin-template' ),
+				)
 			),
-			array(
-				'type'        => 'text',
-				'id'          => Options::GREETING,
-				'title'       => __( 'Message', 'tiparna-plugin-template' ),
-				'desc'        => __( 'Leave empty to show the default greeting in each customer\'s language.', 'tiparna-plugin-template' ),
-				'default'     => Options::DEFAULTS[ Options::GREETING ],
-				'placeholder' => AccountDashboardGreeting::get_default_message(), // A default would be saved in the admin's language with the first save of the tab.
+			Options::prepare_field(
+				array(
+					'type'        => 'text',
+					'id'          => 'tiparna_tpl_greeting',
+					'title'       => __( 'Message', 'tiparna-plugin-template' ),
+					'desc'        => __( 'Leave empty to show the default greeting in each customer\'s language.', 'tiparna-plugin-template' ),
+					'placeholder' => AccountDashboardGreeting::get_default_message(), // A default would be saved in the admin's language with the first save of the tab.
+				)
 			),
-			array(
-				'type'              => 'number',
-				'id'                => Options::GREETING_ORDERS,
-				'title'             => __( 'Orders before the greeting', 'tiparna-plugin-template' ),
-				'desc'              => __( 'Customers see the greeting once this many of their orders are paid.', 'tiparna-plugin-template' ),
-				'default'           => Options::DEFAULTS[ Options::GREETING_ORDERS ],
-				'placeholder'       => Options::DEFAULTS[ Options::GREETING_ORDERS ],
-				'custom_attributes' => array(
-					'min'  => (string) AccountDashboardGreeting::MIN_ORDERS,
-					'step' => '1',
-				),
+			Options::prepare_field(
+				array(
+					'type'  => 'number',
+					'id'    => 'tiparna_tpl_greeting_orders',
+					'title' => __( 'Orders before the greeting', 'tiparna-plugin-template' ),
+					'desc'  => __( 'Customers see the greeting once this many of their orders are paid.', 'tiparna-plugin-template' ),
+				)
 			),
 			array(
 				'type' => 'sectionend',

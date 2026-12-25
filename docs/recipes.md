@@ -260,62 +260,87 @@ The notice's scope defaults to the current user and its message is HTML, so esca
 
 A setting holds one value per site, which only a settings screen saves. Whatever the number of settings, each is one autoloaded option, declared once on `Options`, shown by a field and stored by the migrations.
 
-1. In `src/Options.php`, add the key beside its feature's other keys, with a docblock, and its default to `DEFAULTS` in the form the option stores it: `'yes'` or `'no'` for a checkbox, digits for a number, a list for a multiselect, and `''` for text whose default is translated, which the component that shows the setting supplies after `init`, as the greeting's message does:
+1. In `src/Options.php`, add the option to `SETTINGS` beside its feature's others, in the list of the type it reads as, with its default in the form the option stores it: `'yes'` or `'no'` for a checkbox, digits for a number, and `''` for text whose default is translated, which the component that shows the setting supplies after `init`, as the greeting's message does. A number takes a `min`, a `max` or both where not every number makes sense:
 
 ```php
+		'int'    => array(
+			// ...
+			'tiparna_tpl_greeting_days' => array(
+				'default' => '30',
+				'min'     => 1,
+			),
+		),
+```
+
+2. Add the field to its feature's fields class, here `src/Greeting/GreetingSettings.php`, through `Options::prepare_field()`, which adds the default and, for a number, the limits, the step and the placeholder:
+
+```php
+			Options::prepare_field(
+				array(
+					'type'  => 'number',
+					'id'    => 'tiparna_tpl_greeting_days',
+					'title' => __( 'Days since the last order', 'tiparna-plugin-template' ),
+					'desc'  => __( 'Customers see the greeting for this many days after their last paid order.', 'tiparna-plugin-template' ),
+				)
+			),
+```
+
+- The framework holds a number field to its limits and stores an emptied one as empty, which the reader takes as the default the placeholder shows.
+- A field that needs a rule the framework does not apply takes a `validate` callable, a protected static of the fields class handed over as `self::validate_…( ... )`.
+- `Settings` keeps the WooCommerce tab's plugin-level fields, such as the consent to delete data, and spreads in the fields each feature's fields class returns. A fields class is final, with a protected constructor and a public static `get_settings_fields()`, as `GreetingSettings` is.
+- A feature gated on another plugin spreads its fields only while that plugin is active; its settings stay in `Options::SETTINGS`, so they are still stored and uninstalled.
+
+3. Read the setting through `Options`' typed readers on its literal name, such as `Options::get_int( 'tiparna_tpl_greeting_days' )`, which return the default while nothing valid is stored and hold a number to its limits. PHPStan checks the name and its type against `SETTINGS`. A name that other shipped code uses, such as `uninstall.php` or a hook's name, is a constant on `Options`, as `DELETE_DATA` is.
+
+4. In the release that adds the setting, append `self::add_settings( ... )` to `Migrations::get_steps()`, after the release's rename steps, so that existing sites store the new default, and append a list with the setting's name to `SEEDED_SETTINGS` in the Unit `MigrationsTest`. Until the plugin's first release, the first step stores the default already, so the name joins the last list.
+
+A setting that reads as another type gives `SETTINGS` a list of its own, with that type in the constant's `@var` and in `Name`, and `Options` a reader beside the others:
+
+- A choice among values the plugin's code fixes lists them as `choices`, and its reader returns the default for any other value. PHPStan then reports a default outside the choices and a `match` that misses one:
+
+```php
+		'choice' => array(
+			'tiparna_tpl_paper_size' => array(
+				'default' => 'a4',
+				'choices' => array( 'a4', 'letter' ),
+			),
+		),
+
+	// ...
+
 	/**
-	 * The option that holds the number of days after a customer's last paid order during which the greeting shows.
+	 * Returns a setting's choice, or its default where its option holds none of the choices.
 	 *
 	 * @since   1.1.0
 	 * @version 1.1.0
 	 *
-	 * @var     string
+	 * @template TName of key-of<self::SETTINGS['choice']>
+	 *
+	 * @param   TName $name The setting's option.
+	 *
+	 * @return  value-of<self::SETTINGS['choice'][TName]['choices']>
 	 */
-	public const string GREETING_DAYS = 'tiparna_tpl_greeting_days';
+	public static function get_choice( string $name ): string {
+		$setting = self::SETTINGS['choice'][ $name ];
+		$choice  = get_option( $name, $setting['default'] );
 
-	// ...
-
-	public const array DEFAULTS = array(
-		// ...
-		self::GREETING_DAYS    => '30',
-	);
+		return \in_array( $choice, $setting['choices'], true ) ? $choice : $setting['default'];
+	}
 ```
 
-2. Add the field to its feature's fields class, here `src/Greeting/GreetingSettings.php`. Its `default` reads `DEFAULTS`, and a number field states its bounds in `custom_attributes`, from constants it adds to the class that reads the setting, as that class has `MIN_ORDERS`, with a `min` beside any `step`, since the browser and the save both count the steps from it:
-
-```php
-			array(
-				'type'              => 'number',
-				'id'                => Options::GREETING_DAYS,
-				'title'             => __( 'Days since the last order', 'tiparna-plugin-template' ),
-				'desc'              => __( 'Customers see the greeting for this many days after their last paid order.', 'tiparna-plugin-template' ),
-				'default'           => Options::DEFAULTS[ Options::GREETING_DAYS ],
-				'placeholder'       => Options::DEFAULTS[ Options::GREETING_DAYS ],
-				'custom_attributes' => array(
-					'min'  => (string) AccountDashboardGreeting::MIN_DAYS,
-					'step' => '1',
-				),
-			),
-```
-
-- The framework holds a number field to its bounds and stores an emptied one as empty, which the reader takes as the default the placeholder shows.
-- A field that needs a rule the framework does not apply takes a `validate` callable, a protected static of the fields class handed over as `self::validate_…( ... )`.
-- `Settings` keeps the WooCommerce tab's plugin-level fields, such as the consent to delete data, and spreads in the fields each feature's fields class returns. A fields class is final, with a protected constructor and a public static `get_settings_fields()`, as `GreetingSettings` is.
-- A feature gated on another plugin spreads its fields only while that plugin is active; its keys and defaults stay on `Options`, so its settings are still stored and uninstalled.
-
-3. Read the setting through `Options`' typed readers, such as `Options::get_int( Options::GREETING_DAYS )`, which return the default while nothing valid is stored. The save alone holds a number to its field's bounds, so the code that decides with one brings it inside them, from the same constants, as `\max( self::MIN_DAYS, Options::get_int( Options::GREETING_DAYS ) )`.
-
-4. In the release that adds the setting, append `self::add_settings( ... )` to `Migrations::get_steps()`, after the release's rename steps, so that existing sites store the new default, and append a list with the setting's name to `SEEDED_SETTINGS` in the Unit `MigrationsTest`. Until the plugin's first release, the first step stores the default already, so the name joins the last list.
+- A choice among what the site has, such as its roles or pages, reads as text, or as a list where it takes several, and its field checks it, since `Options` cannot know the choices.
+- A list of strings reads as the [Payments-tab recipe](#a-section-on-woocommerces-payments-tab)'s methods do.
+- A list of rows, each an array of its own, takes a type and a reader that return only the rows whose every value has its type.
 
 ## Where stored data lives
 
 Each value the plugin stores is one of these kinds, the first that fits, and each kind has one home:
 
-- **A setting** holds one value per site, which the plugin declares and only a settings save writes: one autoloaded option, its key on `Options` and its default in `DEFAULTS`, as [A setting](#a-setting) adds. A setting never stores code or the name of a function to run, which would let anyone who saves the settings make the plugin run any function; a choice that leaves a decision to code is decided by a filter, as [A filter at a decision point](#a-filter-at-a-decision-point) shows.
+- **A setting** holds one value per site, which the plugin declares and only a settings save writes: one autoloaded option, listed with its default in `Options::SETTINGS`, as [A setting](#a-setting) adds. A setting never stores code or the name of a function to run, which would let anyone who saves the settings make the plugin run any function; a choice that leaves a decision to code is decided by a filter, as [A filter at a decision point](#a-filter-at-a-decision-point) shows.
 - **A per-object override** is a setting's value for one product, order, user or term: one meta key, a constant on the class that stores it, as the product data tab and edit-screen recipes show.
 - **A list setting** is a list edited on the settings screen whose entries pass none of the entity tests below: one option holding the list, as the Payments-tab recipe's multiselect stores its chosen keys.
 - **An entity** is a record whose id another record stores, one written outside a settings save, or one that needs its own capability or REST route: a post type with meta, or a table of its own, which the footprint's `post_types`, `meta` and `tables` kinds remove.
-- **Runtime state** is a value the plugin's code writes outside a form save, such as a sequence counter: an option of its own, written through core's `OptionRows`, whose conditional writes keep two requests from losing an update, never autoloaded and never in `DEFAULTS`. Its key is a constant on the class that owns it, under the plugin's prefix, and `FootprintTest`, which reads only `Options`' keys, gains a row for it:
+- **Runtime state** is a value the plugin's code writes outside a form save, such as a sequence counter: an option of its own, written through core's `OptionRows`, whose conditional writes keep two requests from losing an update, never autoloaded and never in `Options::SETTINGS`. Its key is a constant on the class that owns it, under the plugin's prefix, and `FootprintTest`, which reads only `Options::SETTINGS`, gains a row for it:
 
 ```php
 	public function test_it_covers_the_request_counter(): void {
@@ -332,8 +357,8 @@ No setting is written through `OptionRows`, whose writes take a row out of autol
 
 A stored option's name is part of the plugin's contract, since other plugins read it with `get_option()`, so a rename ships in a major release:
 
-1. Change the key's value in `src/Options.php`; its readers, its field and `DEFAULTS` follow. In the Unit `MigrationsTest`, the old name leaves its list in `SEEDED_SETTINGS`, and the release's own list names the new one.
-2. Add a plain step to `src/Migrations.php` that copies the old row over the new one and deletes the old row. The old row wins, so a value the site stored outlives a default that a seeding step, or a settings save, stored under the new name before the step ran. Append it after the steps earlier releases shipped, which keep their places, and before the release's own batched steps and its `self::add_settings( ... )`, which the changed keys call for, as [A setting](#a-setting) says:
+1. Change the name in `Options::SETTINGS`; PHPStan then reports each read and field that still has the old one. In the Unit `MigrationsTest`, the old name leaves its list in `SEEDED_SETTINGS`, and the release's own list names the new one.
+2. Add a plain step to `src/Migrations.php` that copies the old row over the new one and deletes the old row. The old row wins, so a value the site stored outlives a default that a seeding step, or a settings save, stored under the new name before the step ran. Append it after the steps earlier releases shipped, which keep their places, and before the release's own batched steps and its `self::add_settings( ... )`, which the changed names call for, as [A setting](#a-setting) says:
 
 ```php
 	/**
@@ -372,22 +397,13 @@ An options page adds a screen under a WordPress admin menu and stores each field
 Add the setting to `src/Options.php` as [A setting](#a-setting) does. The non-WooCommerce recipe below uses the same names:
 
 ```php
-	/**
-	 * The option that holds the most records the plugin keeps.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @var     string
-	 */
-	public const string LIMIT = 'tiparna_tpl_limit';
-
-	// ...
-
-	public const array DEFAULTS = array(
-		// ...
-		self::LIMIT => '1',
-	);
+		'int' => array(
+			// ...
+			'tiparna_tpl_limit' => array(
+				'default' => '1',
+				'min'     => 1,
+			),
+		),
 ```
 
 Add the page as a component, `src/SettingsPage.php`, and list it in `Plugin::COMPONENTS`. The page takes the plugin's identity, which the container provides. Its definition names the page and its tabs and gives each tab's fields apart, so the page asks only for the fields of the tab it shows or saves:
@@ -472,16 +488,12 @@ final class SettingsPage implements ComponentInterface, OptionsPageDefinitionInt
 	public function get_tab_fields( string $page_id, string $tab_slug ): array {
 		return match ( $tab_slug ) {
 			'general' => array(
-				array(
-					'type'              => 'number',
-					'id'                => Options::LIMIT,
-					'title'             => __( 'Limit', 'tiparna-plugin-template' ),
-					'default'           => Options::DEFAULTS[ Options::LIMIT ],
-					'placeholder'       => Options::DEFAULTS[ Options::LIMIT ],
-					'custom_attributes' => array(
-						'min'  => '1',
-						'step' => '1',
-					),
+				Options::prepare_field(
+					array(
+						'type'  => 'number',
+						'id'    => 'tiparna_tpl_limit',
+						'title' => __( 'Limit', 'tiparna-plugin-template' ),
+					)
 				),
 			),
 			default   => array(),
@@ -497,7 +509,7 @@ final class SettingsPage implements ComponentInterface, OptionsPageDefinitionInt
 - The framework holds the limit to its `min` and `step` and stores it as plain digits. A rejected value keeps the stored one, and its message shows among the page's notices.
 - Another plugin adds tabs through `tiparna_plugin_template/options_page/tabs`, and fields through `tiparna_plugin_template/options_page/fields`, which passes each tab's slug; a tab another plugin adds gets none of the definition's fields, since `get_tab_fields()` returns none for a slug it does not name.
 
-Read the limit with `Options::get_int( Options::LIMIT )`, which returns the default until a valid limit is stored.
+Read the limit with `Options::get_int( 'tiparna_tpl_limit' )`, which returns the default until a valid limit is stored.
 
 ## A product data tab
 
@@ -761,7 +773,7 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 		}
 
 		// The form posts only the choices it shows, so a save would drop a stored method whose plugin is inactive.
-		foreach ( Options::get_list( Options::PAYMENT_METHODS ) as $id ) {
+		foreach ( Options::get_list( 'tiparna_tpl_payment_methods' ) as $id ) {
 			/* translators: %s: The payment method's id. */
 			$methods[ $id ] ??= \sprintf( __( '%s (not available)', 'tiparna-plugin-template' ), $id );
 		}
@@ -772,20 +784,22 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 				'id'    => Plugin::PREFIX . '_payment_options',
 				'title' => __( 'Tiparna Plugin Template', 'tiparna-plugin-template' ),
 			),
-			array(
-				'type'    => 'checkbox',
-				'id'      => Options::PAYMENT_NOTES,
-				'title'   => __( 'Payment notes', 'tiparna-plugin-template' ),
-				'desc'    => __( 'Add a note to each order when its payment completes', 'tiparna-plugin-template' ),
-				'default' => Options::DEFAULTS[ Options::PAYMENT_NOTES ],
+			Options::prepare_field(
+				array(
+					'type'  => 'checkbox',
+					'id'    => 'tiparna_tpl_payment_notes',
+					'title' => __( 'Payment notes', 'tiparna-plugin-template' ),
+					'desc'  => __( 'Add a note to each order when its payment completes', 'tiparna-plugin-template' ),
+				)
 			),
-			array(
-				'type'    => 'multiselect',
-				'id'      => Options::PAYMENT_METHODS,
-				'title'   => __( 'Payment methods', 'tiparna-plugin-template' ),
-				'desc'    => __( 'Add the note only to orders paid with these methods', 'tiparna-plugin-template' ),
-				'options' => $methods,
-				'default' => Options::DEFAULTS[ Options::PAYMENT_METHODS ],
+			Options::prepare_field(
+				array(
+					'type'    => 'multiselect',
+					'id'      => 'tiparna_tpl_payment_methods',
+					'title'   => __( 'Payment methods', 'tiparna-plugin-template' ),
+					'desc'    => __( 'Add the note only to orders paid with these methods', 'tiparna-plugin-template' ),
+					'options' => $methods,
+				)
 			),
 			array(
 				'type' => 'sectionend',
@@ -816,47 +830,34 @@ final class PaymentSettings implements ComponentInterface, SettingsSectionDefini
 }
 ```
 
-WooCommerce stores each field in its own option under its id, flat rather than in a group: a checkbox stores `yes` or `no`, which `Options::get_bool()` reads, and a multiselect the list of the chosen keys, which a list reader reads. Add each key to `src/Options.php` as [A setting](#a-setting) does, with its default in `DEFAULTS`, `'no'` for the checkbox and an empty array for the multiselect, whose `@var` then reads `array<string, string|list<string>>`, and the list reader beside the other typed readers:
+WooCommerce stores each field in its own option under its id, flat rather than in a group: a checkbox stores `yes` or `no`, which `Options::get_bool()` reads, and a multiselect the list of the chosen keys, which a list reader reads. Add both to `Options::SETTINGS` as [A setting](#a-setting) does, the multiselect in a `list` of its own, whose entry in the constant's `@var` reads `list: array<string, array{default: list<string>}>`, with `key-of<self::SETTINGS['list']>` in `Name`, `string|list<string>` as what `get_defaults()` returns, and the list reader beside the other typed readers:
 
 ```php
-	/**
-	 * The option that holds 'yes' where the site adds a note to each order when its payment completes.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @var     string
-	 */
-	public const string PAYMENT_NOTES = 'tiparna_tpl_payment_notes';
-
-	/**
-	 * The option that holds the payment methods whose orders get the payment note.
-	 *
-	 * @since   1.0.0
-	 * @version 1.0.0
-	 *
-	 * @var     string
-	 */
-	public const string PAYMENT_METHODS = 'tiparna_tpl_payment_methods';
+		'bool' => array(
+			// ...
+			'tiparna_tpl_payment_notes' => array( 'default' => 'no' ),
+		),
+		'list' => array(
+			'tiparna_tpl_payment_methods' => array( 'default' => array() ),
+		),
 
 	// ...
 
 	/**
-	 * Returns an option as a list of strings, keeping the stored strings in order.
+	 * Returns a setting's list of strings in the stored order, or its default where its option holds no list.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @param   string $key The option's key.
+	 * @param   key-of<self::SETTINGS['list']> $name The setting's option.
 	 *
 	 * @return  list<string>
 	 */
-	public static function get_list( string $key ): array {
-		$default = self::DEFAULTS[ $key ] ?? null;
-		$stored  = get_option( $key, $default );
-		$stored  = \is_array( $stored ) ? $stored : $default;
+	public static function get_list( string $name ): array {
+		$default = self::SETTINGS['list'][ $name ]['default'];
+		$list    = get_option( $name, $default );
 
-		return \is_array( $stored ) ? \array_values( \array_filter( $stored, 'is_string' ) ) : array();
+		return \is_array( $list ) ? \array_values( \array_filter( $list, 'is_string' ) ) : $default;
 	}
 ```
 
@@ -864,7 +865,7 @@ WooCommerce's save drops a multiselect key of `'0'` or `''`, so each key stays t
 
 ## A stored choice that is no longer on offer
 
-A form posts only the choices it shows, so a save drops a stored choice that has left the list, without a word to whoever saves. Wherever a list can change by itself, such as with the active plugins or a remote call, its field adds each stored choice that is missing, marked as not available, as the `foreach` over `Options::PAYMENT_METHODS` in [A section on WooCommerce's Payments tab](#a-section-on-woocommerces-payments-tab) does. The admin then sees the choice and removes it by hand. A list the plugin's own code fixes needs none of this: the release that takes a choice out of it replaces the stored one in a step of `Migrations::get_steps()`.
+A form posts only the choices it shows, so a save drops a stored choice that has left the list, without a word to whoever saves. Wherever a list can change by itself, such as with the active plugins or a remote call, its field adds each stored choice that is missing, marked as not available, as the `foreach` over the stored payment methods in [A section on WooCommerce's Payments tab](#a-section-on-woocommerces-payments-tab) does. The admin then sees the choice and removes it by hand. A list the plugin's own code fixes needs none of this: the release that takes a choice out of it replaces the stored one in a step of `Migrations::get_steps()`.
 
 ## Recurring jobs
 
@@ -1009,7 +1010,7 @@ final class Pruning implements ComponentInterface {
 ```
 
 Then:
-- Add `Pruning::HOOK` to `scheduled_hooks` in `Plugin::FOOTPRINT`, which deactivation and uninstall both unschedule, whichever scheduler holds the job.
+- List `Pruning::HOOK` under `scheduled_hooks` in `Plugin::FOOTPRINT`, which deactivation and uninstall both unschedule, whichever scheduler holds the job.
 - Delete the repair gate's transient on activation, so the next request ensures the jobs: register an activation closure in `functions.php` beside the deactivation hook, as the rewrite-rules recipe shows, that calls `delete_transient( Pruning::ENSURED )`. The footprint's `_transient_` prefixes already cover the transient. A plugin that also takes the rewrite-rules recipe keeps one activation closure that does both.
 - Write to customers, such as by email, only where `wp_get_environment_type()` is `production`, and return from the callback elsewhere, so a copy of a live shop mails nobody. WordPress takes a site for production until its configuration says otherwise, so the copy has to say so.
 - Change an interval in code only: `ensure_recurring()` replaces a schedule whose interval differs on the next pass of the repair gate. A "run now" schedules the same hook with an argument that sets it apart, or calls `prune()` directly.
@@ -1582,17 +1583,18 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunn
 ```php
 			'general' => array(
 				// ... the limit ...
-				array(
-					'type'    => 'checkbox',
-					'id'      => Options::DELETE_DATA,
-					'title'   => __( 'Remove all data on uninstallation', 'tiparna-plugin-template' ),
-					'desc'    => __( 'Delete the plugin\'s data when it is uninstalled, so it must be configured again if it is installed later', 'tiparna-plugin-template' ),
-					'default' => Options::DEFAULTS[ Options::DELETE_DATA ],
+				Options::prepare_field(
+					array(
+						'type'  => 'checkbox',
+						'id'    => Options::DELETE_DATA,
+						'title' => __( 'Remove all data on uninstallation', 'tiparna-plugin-template' ),
+						'desc'  => __( 'Delete the plugin\'s data when it is uninstalled, so it must be configured again if it is installed later', 'tiparna-plugin-template' ),
+					)
 				),
 			),
 ```
 
-8. In `src/Options.php`, delete the greeting's three keys with their defaults, and add the settings page's limit with its default. `src/Migrations.php` stays as it is, since its first step stores every default in `DEFAULTS`. In `tests/Unit/MigrationsTest.php`, the list in `SEEDED_SETTINGS` names the options that are left and the limit, since no release has stored the old keys.
+8. In `Options::SETTINGS`, delete the greeting's three settings, and add the settings page's limit. With no text left, the `string` list goes too, with its parts of `@var` and `Name` and `get_string()`. `src/Migrations.php` stays as it is, since its first step stores the default of every setting listed. In `tests/Unit/MigrationsTest.php`, the list in `SEEDED_SETTINGS` names the options that are left and the limit, since no release has stored the old keys.
 
 9. In `uninstall.php`, delete the `MetaTypes` import and `$tiparna_tpl_meta_types`, so the engine runs without WooCommerce's meta types:
 
@@ -1619,7 +1621,7 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\Migration\MigrationRunn
 
 11. Adapt the tests:
 - Delete `tests/EndToEnd/without-woocommerce.spec.ts` and `tests/Support/OrderStorageTrait.php`.
-- `OptionsTest` and the Integration `MigrationsTest` read and seed `Options::LIMIT` where they read the greeting's keys, and a malformed limit reads its default 1.
+- `OptionsTest` and the Integration `MigrationsTest` read and seed `tiparna_tpl_limit` where they read the greeting's options, and a malformed limit reads its default 1.
 - `UninstallTest`, `PartialDeployTest` and `MultisiteTest` keep their consent rows, since the consent keeps its option; `UninstallTest` seeds and asserts no Action Scheduler action.
 - `PluginBootTest` expects nothing in `$plugin->kernel->skipped`, and drops the compatibility declaration's row and the `GreetingFeature` import.
 - `SettingsTest` covers `SettingsPage` in place of `Settings` and builds `new OptionsPage( $identity, Plugin::PREFIX, new SettingsPage( $identity ) )` over `new PluginIdentity( TIPARNA_TPL_FILE, Plugin::SLUG, Plugin::PREFIX )` and renders it through `render_page()`, which first needs `wp-admin/includes/template.php`. It saves as `options.php` does: with `$GLOBALS['pagenow']` set to `options.php` and `$_REQUEST['option_page']` to `tiparna_tpl_general`, it calls `register_settings()`, then `update_option()` for each of the tab's options, with null for one the form did not post. `tearDownAfterClass()` removes each field's `pre_update_option_` filter and the group's `option_page_capability_` filter, and unregisters each setting.
