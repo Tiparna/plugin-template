@@ -88,5 +88,5 @@ Whichever parts go, five things follow what is left, since a plugin removes them
 
 Still to decide by hand:
 
-- WooCommerce's order tables: the `before_woocommerce_init` closure in `functions.php` declares the plugin incompatible until its order code is verified on both storages.
+- WooCommerce's order tables: the `before_woocommerce_init` closure in `tiparna-plugin-template.php` declares the plugin incompatible until its order code is verified on both storages.
 - `SECURITY.md`'s scope, whose first out-of-scope line names the plugins generated from the template.

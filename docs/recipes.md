@@ -1011,7 +1011,7 @@ final class Pruning implements ComponentInterface {
 
 Then:
 - List `Pruning::HOOK` under `scheduled_hooks` in `Plugin::FOOTPRINT`, which deactivation and uninstall both unschedule, whichever scheduler holds the job.
-- Delete the repair gate's transient on activation, so the next request ensures the jobs: register an activation closure in `functions.php` beside the deactivation hook, as the rewrite-rules recipe shows, that calls `delete_transient( Pruning::ENSURED )`. The footprint's `_transient_` prefixes already cover the transient. A plugin that also takes the rewrite-rules recipe keeps one activation closure that does both.
+- Delete the repair gate's transient on activation, so the next request ensures the jobs: register an activation closure in the entry file beside the deactivation hook, as the rewrite-rules recipe shows, that calls `delete_transient( Pruning::ENSURED )`. The footprint's `_transient_` prefixes already cover the transient. A plugin that also takes the rewrite-rules recipe keeps one activation closure that does both.
 - Write to customers, such as by email, only where `wp_get_environment_type()` is `production`, and return from the callback elsewhere, so a copy of a live shop mails nobody. WordPress takes a site for production until its configuration says otherwise, so the copy has to say so.
 - Change an interval in code only: `ensure_recurring()` replaces a schedule whose interval differs on the next pass of the repair gate. A "run now" schedules the same hook with an argument that sets it apart, or calls `prune()` directly.
 
@@ -1109,11 +1109,11 @@ use Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Core\PluginIdentity;
 
 WordPress builds its rewrite rules from the post types and taxonomies registered on `init`. The request that activates the plugin does not boot it, because WordPress includes the plugin's file after `plugins_loaded`, so flushing there would drop the plugin's rules. Delete the stored rules instead: the next request rebuilds them once the plugin has registered its types.
 
-In `functions.php`, beside the deactivation hook, as a static closure like the plugin's other hooks there:
+In the entry file, beside the deactivation hook, as a static closure like the plugin's other hooks there:
 
 ```php
 register_activation_hook(
-	TIPARNA_TPL_FILE,
+	__FILE__,
 	static function (): void {
 		delete_option( 'rewrite_rules' );
 	}
@@ -1490,7 +1490,7 @@ A plugin that does not need WooCommerce drops the WooCommerce package, the WooCo
 composer remove --dev --ignore-platform-req=php+ --no-interaction tiparna/framework-woocommerce php-stubs/woocommerce-stubs wp-plugin/woocommerce
 ```
 
-2. In `phpstan.dist.neon`, delete the WooCommerce stubs from `scanFiles`:
+2. In `phpstan.dist.neon`, delete the WooCommerce stubs from `scanFiles`, and the key itself where nothing else is left under it:
 
 ```neon
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
@@ -1499,10 +1499,10 @@ composer remove --dev --ignore-platform-req=php+ --no-interaction tiparna/framew
 
 3. In `tiparna-plugin-template.php`, delete the `Requires Plugins`, `WC requires at least` and `WC tested up to` headers, and in `tests/Unit/EntryHeadersTest.php` the row that ties `WC tested up to` to the locked WooCommerce.
 
-4. In `functions.php`, delete the `FeaturesUtil` import, the `before_woocommerce_init` closure and the file docblock's clause on WooCommerce feature compatibility, so the hooks after the includes loop read:
+4. In the same file, delete the `before_woocommerce_init` closure and the docblock's clause on WooCommerce feature compatibility, so the file ends:
 
 ```php
-// ... the includes loop ...
+require_once __DIR__ . '/functions.php';
 
 add_action(
 	'plugins_loaded',
@@ -1512,7 +1512,7 @@ add_action(
 	15
 );
 register_deactivation_hook(
-	TIPARNA_TPL_FILE,
+	__FILE__,
 	static function (): void {
 		tiparna_tpl_plugin()->deactivate();
 	}

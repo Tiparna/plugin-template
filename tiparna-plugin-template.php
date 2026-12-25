@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Registers the plugin's updater and, once the site meets its floors, loads its autoloader and functions, showing a notice where its bootstrap package or built scripts are missing.
+ * Registers the plugin's updater and, once the site meets its floors, loads its autoloader and functions, boots it on plugins_loaded, declares its WooCommerce feature compatibility and unschedules its jobs on deactivation, showing a notice where its bootstrap package or built scripts are missing.
  *
  * Plugin Name:          Tiparna Plugin Template
  * Plugin URI:           https://github.com/tiparna/plugin-template
@@ -59,3 +59,25 @@ if ( ! Tiparna\PluginTemplate\Scoped\Tiparna\Framework\Bootstrap\Requirements::c
 
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/functions.php';
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		tiparna_tpl_plugin()->boot();
+	},
+	15
+);
+add_action(
+	'before_woocommerce_init',
+	static function (): void {
+		if ( class_exists( Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) { // WooCommerce fires the hook in releases older than the class, below the floor the boot checks later.
+			Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, false ); // The flag is false until the plugin's order code is verified on both order storages.
+		}
+	}
+);
+register_deactivation_hook(
+	__FILE__,
+	static function (): void {
+		tiparna_tpl_plugin()->deactivate();
+	}
+);
