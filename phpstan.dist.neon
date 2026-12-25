@@ -7,15 +7,14 @@ includes:
 
 parameters:
 	paths:
+		- tiparna-plugin-template.php
 		- blocks/src
 		- functions.php
 		- uninstall.php
 		- includes
 		- models
 		- src
-	# phpstan.safeguards.neon analyzes the entry at the oldest runtime it parses on, so this profile only scans it.
 	scanFiles:
-		- tiparna-plugin-template.php
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
 	# The scoped packages load through vendor-prefixed/scoper-autoload.php, which PHPStan does not read.
