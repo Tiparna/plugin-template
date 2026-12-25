@@ -1009,7 +1009,7 @@ final class Pruning implements ComponentInterface {
 ```
 
 Then:
-- Add `Pruning::HOOK` to `scheduled_hooks` in `Plugin::FOOTPRINT`, which deactivation and uninstall both unschedule, whichever scheduler holds the job.
+- List `Pruning::HOOK` under `scheduled_hooks` in `Plugin::FOOTPRINT`, which deactivation and uninstall both unschedule, whichever scheduler holds the job.
 - Delete the repair gate's transient on activation, so the next request ensures the jobs: register an activation closure in `functions.php` beside the deactivation hook, as the rewrite-rules recipe shows, that calls `delete_transient( Pruning::ENSURED )`. The footprint's `_transient_` prefixes already cover the transient. A plugin that also takes the rewrite-rules recipe keeps one activation closure that does both.
 - Write to customers, such as by email, only where `wp_get_environment_type()` is `production`, and return from the callback elsewhere, so a copy of a live shop mails nobody. WordPress takes a site for production until its configuration says otherwise, so the copy has to say so.
 - Change an interval in code only: `ensure_recurring()` replaces a schedule whose interval differs on the next pass of the repair gate. A "run now" schedules the same hook with an argument that sets it apart, or calls `prune()` directly.
