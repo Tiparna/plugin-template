@@ -74,7 +74,7 @@ Each runs the PHP its file's `phpVersion` names, with WooCommerce from `vendor/`
 
 ## Contract
 
-The plugin's contract is the elements tagged `@api`, the hooks it fires, its REST routes and the names it stores, checks or documents: option, meta, user-option and capability names, comment types and statuses, admin-post actions and nonces, and constants a site defines. Each stored or checked name is written whole on the `src/` class that owns it, a setting's option in `Options::SETTINGS` and any other name as a constant, never as a global constant or an enum, and its literal is the contract. Breaking the contract ships as the next major. Every other function, constant and class, `src/` included, is internal and changes in any release.
+The plugin's contract is the elements tagged `@api`, the hooks it fires, its REST routes and the names it stores, checks or documents: option, meta, user-option and capability names, comment types and statuses, admin-post actions and nonces, and constants a site defines. Each stored or checked name is written whole on the `src/` class that owns it, a setting's option in `Options::SETTINGS` and any other name as a constant, never as a global constant or an enum, and its literal is the contract. Breaking the contract ships as the next major. Every other function, constant and class, `src/` included, is internal and changes in any release. A release that renames, moves or removes a public method registered on a hook, or changes that hook or its priority, says so in its changelog, since a site may have unhooked it.
 
 ## Tests
 
