@@ -44,7 +44,7 @@ final class Options {
 	public const array SETTINGS = array(
 		'bool'   => array(
 			'tiparna_tpl_greeting_enabled' => array( 'default' => 'no' ),
-			self::DELETE_DATA              => array( 'default' => 'no' ),
+			self::DELETE_DATA => array( 'default' => 'no' ), // phpcs:ignore WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned -- The other keys are as long as the plugin's prefix makes them.
 		),
 		'int'    => array(
 			'tiparna_tpl_greeting_orders' => array(
