@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ea915cd5a1eb8d5e2a9dd94469cdef64",
+    "content-hash": "675debec7c8022695f66be29b3c76306",
     "packages": [],
     "packages-dev": [
         {
@@ -2212,16 +2212,16 @@
         },
         {
             "name": "php-stubs/woocommerce-stubs",
-            "version": "v11.3.1",
+            "version": "v11.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-stubs/woocommerce-stubs.git",
-                "reference": "80c661dc71012c7d82ebcb8098a11ef4b0f01bf3"
+                "reference": "b061cb5c102403bb40a119cb372c3dc6f0505b4b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-stubs/woocommerce-stubs/zipball/80c661dc71012c7d82ebcb8098a11ef4b0f01bf3",
-                "reference": "80c661dc71012c7d82ebcb8098a11ef4b0f01bf3",
+                "url": "https://api.github.com/repos/php-stubs/woocommerce-stubs/zipball/b061cb5c102403bb40a119cb372c3dc6f0505b4b",
+                "reference": "b061cb5c102403bb40a119cb372c3dc6f0505b4b",
                 "shasum": ""
             },
             "require": {
@@ -2250,10 +2250,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-stubs/woocommerce-stubs/issues",
-                "source": "https://github.com/php-stubs/woocommerce-stubs/tree/v11.3.1"
+                "source": "https://github.com/php-stubs/woocommerce-stubs/tree/v11.4.1"
             },
-            "time": "2026-11-19T22:34:55+00:00",
-            "published-time": "2026-11-19T22:54:59+00:00"
+            "time": "2026-12-17T19:33:37+00:00",
+            "published-time": "2026-12-30T13:43:57+00:00"
         },
         {
             "name": "php-stubs/wordpress-stubs",
@@ -2938,16 +2938,16 @@
         },
         {
             "name": "phpunit/php-code-coverage",
-            "version": "14.7.0",
+            "version": "14.7.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                "reference": "230cfdb723b368f9447e52d923ca5b87d5b8540e"
+                "reference": "022e3b1a89074124fb67c4f5fb64bfe93ba6b3b1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/230cfdb723b368f9447e52d923ca5b87d5b8540e",
-                "reference": "230cfdb723b368f9447e52d923ca5b87d5b8540e",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/022e3b1a89074124fb67c4f5fb64bfe93ba6b3b1",
+                "reference": "022e3b1a89074124fb67c4f5fb64bfe93ba6b3b1",
                 "shasum": ""
             },
             "require": {
@@ -2965,7 +2965,7 @@
                 "sebastian/version": "^7.1.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.5.4"
+                "phpunit/phpunit": "^13.5.5"
             },
             "suggest": {
                 "ext-pcov": "PHP extension that provides line coverage",
@@ -3003,7 +3003,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-code-coverage/issues",
                 "security": "https://github.com/sebastianbergmann/php-code-coverage/security/policy",
-                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.7.0"
+                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.7.2"
             },
             "funding": [
                 {
@@ -3019,8 +3019,8 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-12-22T12:25:22+00:00",
-            "published-time": "2026-12-22T12:28:51+00:00"
+            "time": "2026-12-25T11:13:58+00:00",
+            "published-time": "2026-12-25T11:15:41+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -3321,16 +3321,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "13.5.5",
+            "version": "13.5.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "a2cdcf8075540c754c30e74dfa1bb0d42713dca5"
+                "reference": "cec4af361fc0d39ea676e0320d8a74806c2730f7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/a2cdcf8075540c754c30e74dfa1bb0d42713dca5",
-                "reference": "a2cdcf8075540c754c30e74dfa1bb0d42713dca5",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/cec4af361fc0d39ea676e0320d8a74806c2730f7",
+                "reference": "cec4af361fc0d39ea676e0320d8a74806c2730f7",
                 "shasum": ""
             },
             "require": {
@@ -3343,7 +3343,7 @@
                 "phar-io/manifest": "^2.0.4",
                 "phar-io/version": "^3.2.1",
                 "php": ">=8.4.1",
-                "phpunit/php-code-coverage": "^14.7.0",
+                "phpunit/php-code-coverage": "^14.7.2",
                 "phpunit/php-file-iterator": "^7.0.2",
                 "phpunit/php-invoker": "^7.0.0",
                 "phpunit/php-text-template": "^6.0.1",
@@ -3355,7 +3355,7 @@
                 "sebastian/exporter": "^8.2.1",
                 "sebastian/file-filter": "^1.0",
                 "sebastian/git-state": "^1.1",
-                "sebastian/global-state": "^9.0.1",
+                "sebastian/global-state": "^9.0.3",
                 "sebastian/object-enumerator": "^8.1.0",
                 "sebastian/recursion-context": "^8.0.1",
                 "sebastian/type": "^7.0.2",
@@ -3401,7 +3401,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.5.5"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.5.6"
             },
             "funding": [
                 {
@@ -3409,8 +3409,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-22T13:21:38+00:00",
-            "published-time": "2026-12-22T13:25:06+00:00"
+            "time": "2026-12-25T13:20:21+00:00",
+            "published-time": "2026-12-25T13:22:23+00:00"
         },
         {
             "name": "psr/clock",
@@ -5857,26 +5857,26 @@
         },
         {
             "name": "sebastian/global-state",
-            "version": "9.0.1",
+            "version": "9.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/global-state.git",
-                "reference": "ba68ba79da690cf7eddefd3ce5b78b20b9ba9945"
+                "reference": "4ea9e9a1af3cdab9ed0129c6e96fe10af5e0a946"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/global-state/zipball/ba68ba79da690cf7eddefd3ce5b78b20b9ba9945",
-                "reference": "ba68ba79da690cf7eddefd3ce5b78b20b9ba9945",
+                "url": "https://api.github.com/repos/sebastianbergmann/global-state/zipball/4ea9e9a1af3cdab9ed0129c6e96fe10af5e0a946",
+                "reference": "4ea9e9a1af3cdab9ed0129c6e96fe10af5e0a946",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4",
-                "sebastian/object-reflector": "^6.0",
-                "sebastian/recursion-context": "^8.0"
+                "sebastian/object-reflector": "^6.1.0",
+                "sebastian/recursion-context": "^8.0.1"
             },
             "require-dev": {
                 "ext-dom": "*",
-                "phpunit/phpunit": "^13.1.13"
+                "phpunit/phpunit": "^13.5.5"
             },
             "type": "library",
             "extra": {
@@ -5907,7 +5907,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/global-state/issues",
                 "security": "https://github.com/sebastianbergmann/global-state/security/policy",
-                "source": "https://github.com/sebastianbergmann/global-state/tree/9.0.1"
+                "source": "https://github.com/sebastianbergmann/global-state/tree/9.0.3"
             },
             "funding": [
                 {
@@ -5921,14 +5921,10 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/sebastian/global-state",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-06-01T15:11:33+00:00",
-            "published-time": "2026-06-01T15:20:45+00:00"
+            "time": "2026-12-25T11:13:07+00:00",
+            "published-time": "2026-12-25T11:15:26+00:00"
         },
         {
             "name": "sebastian/lines-of-code",
@@ -8258,16 +8254,16 @@
         },
         {
             "name": "tiparna/framework-bootstrap",
-            "version": "v2.0.0-rc.1",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Tiparna/framework-bootstrap.git",
-                "reference": "0ee8a53895033e55ff8822ed3488e547b95bb62a"
+                "reference": "7b4609c97a3cb34ac33770e4a2b036ac889a266c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Tiparna/framework-bootstrap/zipball/0ee8a53895033e55ff8822ed3488e547b95bb62a",
-                "reference": "0ee8a53895033e55ff8822ed3488e547b95bb62a",
+                "url": "https://api.github.com/repos/Tiparna/framework-bootstrap/zipball/7b4609c97a3cb34ac33770e4a2b036ac889a266c",
+                "reference": "7b4609c97a3cb34ac33770e4a2b036ac889a266c",
                 "shasum": ""
             },
             "require": {
@@ -8289,22 +8285,22 @@
             "description": "The code a WordPress plugin runs before its autoloader. It parses on PHP 7.4, so a site below the plugin's floors gets a notice instead of a fatal error and still receives the release that fixes it.",
             "homepage": "https://github.com/tiparna/framework",
             "support": {
-                "source": "https://github.com/Tiparna/framework-bootstrap/tree/v2.0.0-rc.1"
+                "source": "https://github.com/Tiparna/framework-bootstrap/tree/v2.0.0"
             },
-            "time": "2026-12-25T18:12:38+00:00"
+            "time": "2026-12-30T14:50:37+00:00"
         },
         {
             "name": "tiparna/framework-core",
-            "version": "v2.0.0-rc.1",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Tiparna/framework-core.git",
-                "reference": "a1de08efcd79639f43af86ff0f73bb0782f24c04"
+                "reference": "014535960126e109e19cc878172f7a2075448132"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Tiparna/framework-core/zipball/a1de08efcd79639f43af86ff0f73bb0782f24c04",
-                "reference": "a1de08efcd79639f43af86ff0f73bb0782f24c04",
+                "url": "https://api.github.com/repos/Tiparna/framework-core/zipball/014535960126e109e19cc878172f7a2075448132",
+                "reference": "014535960126e109e19cc878172f7a2075448132",
                 "shasum": ""
             },
             "require": {
@@ -8338,22 +8334,22 @@
             "description": "The plugin kernel. A plugin is composed of small components that load only where they apply, on WordPress's own APIs, with the infrastructure WordPress leaves every plugin to rebuild.",
             "homepage": "https://github.com/tiparna/framework",
             "support": {
-                "source": "https://github.com/Tiparna/framework-core/tree/v2.0.0-rc.1"
+                "source": "https://github.com/Tiparna/framework-core/tree/v2.0.0"
             },
-            "time": "2026-12-25T18:12:38+00:00"
+            "time": "2026-12-30T14:50:37+00:00"
         },
         {
             "name": "tiparna/framework-settings",
-            "version": "v2.0.0-rc.1",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Tiparna/framework-settings.git",
-                "reference": "f5246a42e96e00b046f287df8abbc8e31634039e"
+                "reference": "bda8f518a164284c3c1871bc4b33e5b73ca108bd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Tiparna/framework-settings/zipball/f5246a42e96e00b046f287df8abbc8e31634039e",
-                "reference": "f5246a42e96e00b046f287df8abbc8e31634039e",
+                "url": "https://api.github.com/repos/Tiparna/framework-settings/zipball/bda8f518a164284c3c1871bc4b33e5b73ca108bd",
+                "reference": "bda8f518a164284c3c1871bc4b33e5b73ca108bd",
                 "shasum": ""
             },
             "require": {
@@ -8382,22 +8378,22 @@
             "description": "Settings screens and edit-screen fields declared as data, so WordPress's own APIs render, validate and save them and a plugin never hand-writes form handling.",
             "homepage": "https://github.com/tiparna/framework",
             "support": {
-                "source": "https://github.com/Tiparna/framework-settings/tree/v2.0.0-rc.1"
+                "source": "https://github.com/Tiparna/framework-settings/tree/v2.0.0"
             },
-            "time": "2026-12-25T18:12:38+00:00"
+            "time": "2026-12-30T14:50:37+00:00"
         },
         {
             "name": "tiparna/framework-woocommerce",
-            "version": "v2.0.0-rc.1",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Tiparna/framework-woocommerce.git",
-                "reference": "3f1d055e3e43c4a52d6973a482f0b1647f2dea1d"
+                "reference": "9640e758b6bbe983981dec0362929afa31e34e63"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Tiparna/framework-woocommerce/zipball/3f1d055e3e43c4a52d6973a482f0b1647f2dea1d",
-                "reference": "3f1d055e3e43c4a52d6973a482f0b1647f2dea1d",
+                "url": "https://api.github.com/repos/Tiparna/framework-woocommerce/zipball/9640e758b6bbe983981dec0362929afa31e34e63",
+                "reference": "9640e758b6bbe983981dec0362929afa31e34e63",
                 "shasum": ""
             },
             "require": {
@@ -8433,9 +8429,9 @@
             "description": "The framework's settings, edit-screen and logging helpers carried onto WooCommerce's own screens and APIs, for plugins that extend WooCommerce.",
             "homepage": "https://github.com/tiparna/framework",
             "support": {
-                "source": "https://github.com/Tiparna/framework-woocommerce/tree/v2.0.0-rc.1"
+                "source": "https://github.com/Tiparna/framework-woocommerce/tree/v2.0.0"
             },
-            "time": "2026-12-25T18:12:38+00:00"
+            "time": "2026-12-30T14:57:17+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -8649,15 +8645,15 @@
         },
         {
             "name": "wp-plugin/redis-cache",
-            "version": "3.1.1",
+            "version": "3.1.2",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/redis-cache/",
-                "reference": "tags/3.1.1"
+                "reference": "tags/3.1.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/redis-cache.3.1.1.zip"
+                "url": "https://downloads.wordpress.org/plugin/redis-cache.3.1.2.zip"
             },
             "require": {
                 "composer/installers": "~1.0|~2.0"
@@ -8676,8 +8672,8 @@
                 "issues": "https://wordpress.org/support/plugin/redis-cache",
                 "source": "https://plugins.svn.wordpress.org/redis-cache"
             },
-            "time": "2026-12-09T18:10:35+00:00",
-            "published-time": "2026-12-09T18:10:35+00:00"
+            "time": "2026-12-22T23:00:27+00:00",
+            "published-time": "2026-12-22T23:00:27+00:00"
         },
         {
             "name": "wp-plugin/sqlite-object-cache",
@@ -8713,15 +8709,15 @@
         },
         {
             "name": "wp-plugin/woocommerce",
-            "version": "11.4.1",
+            "version": "11.4.2",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/woocommerce/",
-                "reference": "tags/11.4.1"
+                "reference": "tags/11.4.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/woocommerce.11.4.1.zip"
+                "url": "https://downloads.wordpress.org/plugin/woocommerce.11.4.2.zip"
             },
             "require": {
                 "composer/installers": "~1.0|~2.0"
@@ -8740,8 +8736,8 @@
                 "issues": "https://wordpress.org/support/plugin/woocommerce",
                 "source": "https://plugins.svn.wordpress.org/woocommerce"
             },
-            "time": "2026-12-17T17:10:35+00:00",
-            "published-time": "2026-12-17T17:10:35+00:00"
+            "time": "2026-12-29T18:35:35+00:00",
+            "published-time": "2026-12-29T18:35:35+00:00"
         }
     ],
     "aliases": [],
