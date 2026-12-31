@@ -34,11 +34,7 @@ try {
 	$tiparna_tpl_footprint  = Plugin::FOOTPRINT;
 	$tiparna_tpl_consent    = Options::DELETE_DATA;
 	$tiparna_tpl_meta_types = MetaTypes::DEFINITIONS;
-	if ( ! class_exists( Uninstaller::class ) ) {
-		throw new RuntimeException( 'its uninstall engine is missing.' );
-	}
-
-	$tiparna_tpl_identity = new PluginIdentity( $tiparna_tpl_file, Plugin::SLUG, Plugin::PREFIX );
+	$tiparna_tpl_identity   = new PluginIdentity( $tiparna_tpl_file, Plugin::SLUG, Plugin::PREFIX );
 } catch ( Throwable $error ) {
 	// WP-CLI then fails and keeps the files for a rerun on a complete build, while a web request deletes them and leaves the data.
 	if ( defined( 'WP_CLI' ) && true === WP_CLI ) {

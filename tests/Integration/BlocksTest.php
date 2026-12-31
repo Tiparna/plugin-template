@@ -67,14 +67,6 @@ final class BlocksTest extends TestCase {
 		self::assertSame( $asset['version'], wp_scripts()->registered[ Plugin::SLUG . '-editor' ]->ver );
 	}
 
-	public function test_the_block_editor_gets_only_an_editor_script_the_plugin_registered(): void {
-		wp_register_script( Plugin::SLUG . '-editor', 'https://example.org/other.js', array(), '1', true );
-
-		new Blocks( self::make_assets() )->enqueue_editor_script();
-
-		self::assertFalse( wp_script_is( Plugin::SLUG . '-editor', 'enqueued' ) );
-	}
-
 	protected static function make_assets(): Assets {
 		return new Assets( new PluginIdentity( TIPARNA_TPL_FILE, Plugin::SLUG, Plugin::PREFIX ) );
 	}

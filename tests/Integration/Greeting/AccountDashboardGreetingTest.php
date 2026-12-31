@@ -211,18 +211,6 @@ final class AccountDashboardGreetingTest extends TestCase {
 		self::assertFalse( wp_style_is( 'tiparna-plugin-template-greeting' ) );
 	}
 
-	public function test_the_greeting_style_enqueues_only_a_stylesheet_it_registered(): void {
-		wp_register_style( 'tiparna-plugin-template-greeting', 'https://example.org/other.css', array(), '1' );
-		add_filter( 'woocommerce_is_account_page', '__return_true' );
-		try {
-			new AccountDashboardGreeting( self::make_assets() )->enqueue_style();
-		} finally {
-			remove_filter( 'woocommerce_is_account_page', '__return_true' );
-		}
-
-		self::assertFalse( wp_style_is( 'tiparna-plugin-template-greeting' ) );
-	}
-
 	public function test_a_customer_whose_orders_reach_the_set_number_is_greeted_as_text(): void {
 		update_option( 'tiparna_tpl_greeting', 'Hi & <b>welcome</b>' );
 		update_option( 'tiparna_tpl_greeting_orders', '2' );

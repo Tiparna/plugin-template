@@ -69,9 +69,8 @@ final class Blocks implements ComponentInterface {
 	 * @return  void
 	 */
 	public function enqueue_editor_script(): void {
-		if ( $this->assets->register_script( Plugin::SLUG . '-editor', 'assets/build/editor.js' ) ) {
-			wp_enqueue_script( Plugin::SLUG . '-editor' );
-		}
+		$this->assets->register_script( Plugin::SLUG . '-editor', 'assets/build/editor.js' );
+		wp_enqueue_script( Plugin::SLUG . '-editor' );
 	}
 
 	// endregion

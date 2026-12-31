@@ -142,9 +142,8 @@ final class AccountDashboardGreeting implements ComponentInterface {
 			return;
 		}
 
-		if ( $this->assets->register_style( Plugin::SLUG . '-greeting', 'assets/build/greeting.css' ) ) {
-			wp_enqueue_style( Plugin::SLUG . '-greeting' );
-		}
+		$this->assets->register_style( Plugin::SLUG . '-greeting', 'assets/build/greeting.css' );
+		wp_enqueue_style( Plugin::SLUG . '-greeting' );
 	}
 
 	// endregion
